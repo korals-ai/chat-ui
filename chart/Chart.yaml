@@ -1,0 +1,6 @@
+apiVersion: v2
+name: chat-ui
+description: The chat UI — the static SPA image, one release per env serving every provider address on the install wildcard (or the staff site on its exact host). Set configJson (the whole /config.json, no apiBaseUrl or providerSlug), the Gateway's install listener and the install wildcard, and the edge namespace its ingress policy admits.
+type: application
+version: 0.0.0
+appVersion: "0.0.0"

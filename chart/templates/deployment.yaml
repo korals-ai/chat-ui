@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "chat-ui.fullname" . }}
+  labels:
+    {{- include "chat-ui.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "chat-ui.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "chat-ui.selectorLabels" . | nindent 8 }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+      - name: chat-ui
+        {{- $tag := required "image.tag is REQUIRED: the image version (optionally tag@digest) this release runs" .Values.image.tag }}
+        image: "{{ .Values.image.repository }}:{{ $tag }}"
+        imagePullPolicy: {{ .Values.image.pullPolicy }}
+        ports:
+        - containerPort: 80
+        env:
+        - name: CONFIG_JSON
+          {{- $config := required "configJson is REQUIRED: the whole /config.json as one JSON string (maxUploadSizeMb, the install's look; staffSite on the staff site)" .Values.configJson }}
+          {{- $parsed := fromJson $config }}
+          {{- if hasKey $parsed "Error" }}{{ fail (printf "configJson is not a JSON object: %s" $parsed.Error) }}{{ end }}
+          {{- range (list "apiBaseUrl" "providerSlug") }}
+          {{- if hasKey $parsed . }}{{ fail (printf "configJson must not set %s: the web app calls its own origin and takes the provider from it (the image refuses it too)" .) }}{{ end }}
+          {{- end }}
+          value: {{ $config | quote }}
+        {{- with .Values.extraEnv }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+        resources:
+          {{- toYaml .Values.resources | nindent 10 }}
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 80
+          initialDelaySeconds: 2
+          periodSeconds: 10
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 80
+          initialDelaySeconds: 3
+          periodSeconds: 30

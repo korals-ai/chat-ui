@@ -1,0 +1,652 @@
+@import "tailwindcss";
+
+/* Dark mode is class-driven (<html class="dark">, toggled by
+   lib/theme.ts) — remap Tailwind's `dark:` variant to that class,
+   otherwise v4 defaults it to the OS media query and dark: utilities
+   ignore the in-app toggle. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Display face for the wordmark + hero headings only — body text stays
+   on the system stack. Self-hosted via @fontsource (no CDN). */
+@import "@fontsource-variable/space-grotesk";
+
+/* Arabic script (RTL), when the install names no font: only the
+   Arabic-script file, so a page with no such text downloads nothing. It
+   leads the body stack because system-ui also covers Arabic script and
+   would otherwise win; its unicode-range keeps Latin on the system face. */
+@font-face {
+  font-family: "Vazirmatn Arabic";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("@fontsource-variable/vazirmatn/files/vazirmatn-arabic-wght-normal.woff2")
+    format("woff2-variations");
+  unicode-range:
+    U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1,
+    U+08E3-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+
+/* Tailwind v4 theme tokens.
+   Anything under ``@theme`` becomes both a CSS custom property on
+   ``:root`` AND a generated utility class (``bg-background``,
+   ``border-border``, ``text-foreground``, …). Anything declared
+   only in ``:root`` works as a CSS variable but DOESN'T generate
+   utility classes — that was the bug behind the see-through
+   composer: ``bg-background`` resolved to a class Tailwind never
+   generated because the token wasn't here.
+
+   Light defaults live here; ``html.dark`` overrides individual
+   tokens for dark mode; ``applyColorTheme`` (lib/colorThemes.ts)
+   writes the same names as inline styles on ``<html>`` so the
+   per-tenant theme picker takes effect at runtime. */
+@theme {
+  /* Generates the `font-display` utility (wordmark + hero only). */
+  --font-display:
+    "Space Grotesk Variable", "Vazirmatn Arabic", ui-sans-serif, system-ui,
+    sans-serif;
+
+  /* Neutral defaults (lib/colorThemes.ts writes the same values at runtime;
+     keep the two in step). Hairline borders, one accent. */
+  --color-background: #ffffff;
+  --color-surface: #f7f7f8;
+  --color-surface-2: #efeff1;
+  --color-border: #e6e6e9;
+  --color-text: #18181b;
+  --color-text-dim: #5f5f67;
+  --color-accent: #2563eb;
+  --color-accent-hover: #1d4ed8;
+
+  /* Radii: controls < cards < the composer; pills for chips and send. */
+  --radius-control: 10px;
+  --radius-card: 16px;
+  --radius-composer: 22px;
+  --radius-pill: 9999px;
+
+  /* Elevation, soft and low: a resting lift, a raised card, an overlay;
+     the composer's own rest and focus glow. */
+  --shadow-soft: 0 1px 2px rgb(16 16 20 / 0.04), 0 1px 1px rgb(16 16 20 / 0.03);
+  --shadow-raised:
+    0 1px 2px rgb(16 16 20 / 0.04), 0 6px 20px -6px rgb(16 16 20 / 0.08);
+  --shadow-overlay:
+    0 2px 6px rgb(16 16 20 / 0.06), 0 16px 40px -12px rgb(16 16 20 / 0.18);
+  --shadow-composer:
+    0 1px 2px rgb(16 16 20 / 0.04), 0 8px 28px -10px rgb(16 16 20 / 0.12);
+  --shadow-composer-focus:
+    0 0 0 4px color-mix(in srgb, var(--color-accent) 10%, transparent),
+    0 10px 32px -10px color-mix(in srgb, var(--color-accent) 22%, transparent);
+
+  /* Type steps beside the 14px base; a screen uses five at most. 12px is the
+     floor. xs and sm are fixed because the 14px root would otherwise shrink
+     Tailwind's rem defaults to 10.5px and 12.25px. */
+  --text-xs: 12px;
+  --text-xs--line-height: 1.45;
+  --text-sm: 13px;
+  --text-sm--line-height: 1.5;
+  --text-caption: 12px;
+  --text-caption--line-height: 1.45;
+  --text-lead: 15px;
+  --text-lead--line-height: 1.6;
+  /* Arabic-script letters read smaller than Latin at the same size. */
+  --text-lead-rtl: 16px;
+  --text-lead-rtl--line-height: 1.85;
+  --text-title: 18px;
+  --text-title--line-height: 1.4;
+  --text-display: 30px;
+  --text-display--line-height: 1.15;
+  --text-display--letter-spacing: -0.02em;
+
+  /* Motion: UI moves in under 300ms and always eases out. Durations are
+     plain variables (zeroed under reduced motion below). */
+  --ease-out-soft: cubic-bezier(0.23, 1, 0.32, 1);
+  --duration-press: 120ms;
+  --duration-menu: 180ms;
+  --duration-sheet: 280ms;
+
+  /* Shadcn-style aliases referenced by the assistant-ui components
+     (``bg-muted``, ``text-foreground``, ``border-input``, …). Each
+     points at one of the canonical tokens above so swapping a
+     palette swaps both surfaces at once. */
+  --color-foreground: var(--color-text);
+  --color-muted: var(--color-surface);
+  --color-muted-foreground: var(--color-text-dim);
+  --color-input: var(--color-surface);
+  --color-ring: var(--color-accent);
+  --color-primary: var(--color-accent);
+  --color-primary-foreground: #ffffff;
+  --color-secondary: var(--color-surface);
+  --color-secondary-foreground: var(--color-text);
+  --color-accent-foreground: #ffffff;
+  --color-popover: var(--color-surface);
+  --color-popover-foreground: var(--color-text);
+  --color-card: var(--color-surface);
+  --color-card-foreground: var(--color-text);
+  --color-destructive: #dc2626;
+  --color-destructive-foreground: #ffffff;
+  --color-success: #16a34a;
+  --color-success-foreground: #ffffff;
+  /* Something waits on the person (the browser's "Needs you"). */
+  --color-attention: #b45309;
+  --color-attention-soft: color-mix(in srgb, #f59e0b 14%, transparent);
+
+  /* Chart series, slots 1–8 in a fixed order (lib/chartPalette.ts): each
+     adjacent pair stays apart under colour-vision deficiency in both
+     themes, so the order never changes and a slot is never reused. */
+  --color-chart-1: #0e6daf;
+  --color-chart-2: #e0702e;
+  --color-chart-3: #1ba17a;
+  --color-chart-4: #d99a00;
+  --color-chart-5: #d7629a;
+  --color-chart-6: #2e8b2e;
+  --color-chart-7: #6b5bd2;
+  --color-chart-8: #d94848;
+
+  /* Roles an install theme may set (lib/brandTheme.ts). Defaults alias the
+     tokens above, so a deployment without a theme looks unchanged. */
+  --color-soft: var(--color-surface-2);
+  --color-positive: var(--color-success);
+  --color-negative: var(--color-destructive);
+  --color-banner: var(--color-surface);
+  --color-banner-ink: var(--color-text);
+  --color-user-bubble: color-mix(
+    in srgb,
+    var(--color-text) 5%,
+    var(--color-background)
+  );
+  /* The full desktop's wallpaper. */
+  --color-wallpaper: color-mix(in srgb, var(--color-primary) 45%, #0b1626);
+  --color-wallpaper-ink: #ffffff;
+
+  /* Names used across components that were never defined (they silently
+     fell back to the inherited colour). */
+  --color-text-muted: var(--color-text-dim);
+  --color-hover: var(--color-surface-2);
+  --color-bg: var(--color-background);
+  --color-input-bg: var(--color-background);
+}
+
+/* Agent role colours: Claude Code's eight subagent colours (the role file's
+   `color`, lib/agentIdentity.ts). Each is the ink of an agent's initials and
+   icon; its avatar's ground is the same colour mixed into the background, so
+   the ink stays at least 4.5:1 in both themes. Plain variables, not @theme:
+   components read them through an inline `--agent` (no utility names them),
+   and Tailwind drops an @theme variable no utility uses. */
+:root {
+  --color-agent-red: #b91c1c;
+  --color-agent-blue: #1d4ed8;
+  --color-agent-green: #166534;
+  --color-agent-yellow: #854d0e;
+  --color-agent-purple: #7e22ce;
+  --color-agent-orange: #9a3412;
+  --color-agent-pink: #be185d;
+  --color-agent-cyan: #155e75;
+}
+html.dark {
+  --color-agent-red: #f87171;
+  --color-agent-blue: #60a5fa;
+  --color-agent-green: #4ade80;
+  --color-agent-yellow: #facc15;
+  --color-agent-purple: #c084fc;
+  --color-agent-orange: #fb923c;
+  --color-agent-pink: #f472b6;
+  --color-agent-cyan: #22d3ee;
+}
+
+/* Dark theme — applied when <html class="dark"> */
+html.dark {
+  --color-background: #111113;
+  --color-surface: #18181a;
+  --color-surface-2: #222225;
+  --color-border: #2a2a2e;
+  --color-text: #ededef;
+  --color-text-dim: #a1a1aa;
+  --color-accent: #6d9cf5;
+  --color-accent-hover: #93b4f8;
+  /* Ink on the light dark-mode accent stays dark (7:1). */
+  --color-primary-foreground: #0b0b0d;
+  --color-accent-foreground: #0b0b0d;
+  --color-success: #34d399;
+  --color-attention: #fbbf24;
+  --color-attention-soft: color-mix(in srgb, #fbbf24 14%, transparent);
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px -8px rgb(0 0 0 / 0.5);
+  --shadow-overlay:
+    0 0 0 1px rgb(255 255 255 / 0.04), 0 16px 40px -12px rgb(0 0 0 / 0.7);
+  --shadow-composer:
+    0 0 0 1px rgb(255 255 255 / 0.02), 0 10px 30px -12px rgb(0 0 0 / 0.6);
+  --shadow-composer-focus:
+    0 0 0 4px color-mix(in srgb, var(--color-accent) 14%, transparent),
+    0 12px 36px -12px color-mix(in srgb, var(--color-accent) 25%, transparent);
+  --color-chart-1: #3b8fd3;
+  --color-chart-2: #cc6b34;
+  --color-chart-3: #00a377;
+  --color-chart-4: #b57d00;
+  --color-chart-5: #c76291;
+  --color-chart-6: #4f9e4d;
+  --color-chart-7: #827bda;
+  --color-chart-8: #d0635e;
+}
+
+html {
+  color-scheme: light;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+html.dark {
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  background-color: var(--color-background);
+  color: var(--color-text);
+  /* 14px base — the assistant-ui + shadcn-style components were
+     designed against this scale. Inheriting the browser's 16px
+     default makes everything look ~14% larger than intended,
+     including the chat bubbles, Composer, Explorer rows, and
+     ViewerTabs labels. */
+  font-size: 14px;
+  line-height: 1.55;
+  /* --font-body is set by an install theme's font (lib/brandTheme.ts). */
+  font-family: var(
+    --font-body,
+    "Vazirmatn Arabic",
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    sans-serif
+  );
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* The app shell fills the visible viewport (the iOS/Android URL bar
+   comes and goes; 100% alone overflows behind it) and keeps clear of the
+   notch, the rounded corners and the home indicator. viewport-fit=cover in
+   index.html is what makes the insets non-zero. */
+#root {
+  height: 100dvh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+    env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+/* Browser surfaces in the theme's colours. */
+::selection {
+  background: color-mix(in srgb, var(--color-accent) 22%, transparent);
+}
+input,
+textarea,
+[contenteditable="true"] {
+  caret-color: var(--color-accent);
+}
+:where(button, a, summary, [role="button"], [role="tab"]):focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--color-accent) 70%, transparent);
+  outline-offset: 2px;
+}
+button,
+a,
+[role="button"] {
+  touch-action: manipulation;
+}
+
+/* A thread or pane that scrolls never drags the page or pulls to refresh. */
+[data-chat-viewport] {
+  overscroll-behavior: contain;
+}
+
+/* Arabic script (RTL): connected script needs no tracking, more leading and
+   no faux styles; muted text stays solid (alpha shows the joins). */
+:lang(fa),
+:lang(ar) {
+  letter-spacing: 0;
+}
+:lang(fa) :is(.aui-md, .md-preview),
+:lang(ar) :is(.aui-md, .md-preview),
+:is(.aui-md, .md-preview):dir(rtl) {
+  line-height: 1.8;
+}
+:is(h1, h2, h3, .font-display):dir(rtl) {
+  letter-spacing: 0;
+}
+:lang(fa) :is(em, i, .italic),
+:lang(ar) :is(em, i, .italic) {
+  font-style: normal;
+}
+:lang(fa) .uppercase,
+:lang(ar) .uppercase {
+  text-transform: none;
+}
+
+/* A row of chips that scrolls sideways on a phone: no bar, soft edges. */
+.ui-chip-rail {
+  scrollbar-width: none;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 16px,
+    #000 calc(100% - 16px),
+    transparent
+  );
+}
+.ui-chip-rail::-webkit-scrollbar {
+  display: none;
+}
+
+/* The landing's quiet light behind the composer. */
+.ui-landing-glow {
+  background: radial-gradient(
+    60% 45% at 50% 55%,
+    color-mix(in srgb, var(--color-accent) 7%, transparent),
+    transparent 70%
+  );
+}
+
+/* Content arriving: a short rise from 98% and transparent. */
+.ui-enter {
+  animation: ui-enter var(--duration-sheet) var(--ease-out-soft) both;
+}
+@keyframes ui-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+}
+
+/* Pressed controls give a little. */
+.ui-press {
+  transition: transform var(--duration-press) var(--ease-out-soft);
+}
+.ui-press:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-press: 0ms;
+    --duration-menu: 0ms;
+    --duration-sheet: 0ms;
+  }
+  .ui-enter {
+    animation: none;
+  }
+}
+
+* {
+  box-sizing: border-box;
+  /* Hover-reveal scrollbars (Firefox + Chromium 121+): invisible at
+     rest so panes read as clean surfaces, thin and token-colored while
+     the pointer is over the scrolling area. Monaco paints its own and
+     is unaffected. */
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+*:hover {
+  scrollbar-color: var(--color-border) transparent;
+}
+
+/* Live-status text shimmer (TurnActivity's running label) — a masked
+   gradient sweep over the text, the ChatGPT `loading-shimmer` idiom.
+   Direction-aware: the sweep runs start→end in both LTR and RTL, so a
+   right-to-left label shimmers right-to-left. */
+.ui-text-shimmer {
+  background: linear-gradient(
+    90deg,
+    currentColor 35%,
+    color-mix(in srgb, currentColor 25%, transparent) 50%,
+    currentColor 65%
+  );
+  background-size: 300% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: ui-text-shimmer 1.4s linear infinite;
+}
+@keyframes ui-text-shimmer {
+  0% {
+    background-position: 100% top;
+  }
+  100% {
+    background-position: -100% top;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-text-shimmer {
+    animation: none;
+    background: none;
+    -webkit-text-fill-color: currentColor;
+  }
+}
+
+/* A wallpaper surface: the icons and labels on it switch to the wallpaper
+   ink, and the light tiles and hovers become translucent ink. Anything with
+   its own light background (an input) uses --color-foreground, which keeps
+   the page's ink. */
+.ui-wallpaper {
+  background: var(--color-wallpaper);
+  color: var(--color-wallpaper-ink);
+  --color-text: var(--color-wallpaper-ink);
+  --color-text-dim: color-mix(
+    in srgb,
+    var(--color-wallpaper-ink) 75%,
+    transparent
+  );
+  --color-soft: color-mix(in srgb, var(--color-wallpaper-ink) 16%, transparent);
+  --color-surface-2: color-mix(
+    in srgb,
+    var(--color-wallpaper-ink) 18%,
+    transparent
+  );
+}
+.ui-wallpaper [data-active-row] {
+  --color-accent: var(--color-wallpaper-ink);
+}
+
+/* One-shot "nudge" when a re-open would otherwise be a silent no-op —
+   e.g. hitting "New chat" while the empty composer is already open.
+   Decaying horizontal amplitude reads as a settle (a refresh nudge),
+   not an error buzz. Re-triggered from JS via `useShake` (removes the
+   class + forces a reflow so it can replay on repeat clicks). */
+.ui-shake {
+  animation: ui-shake 0.45s ease-out;
+}
+@keyframes ui-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  15% {
+    transform: translateX(-5px);
+  }
+  30% {
+    transform: translateX(4px);
+  }
+  45% {
+    transform: translateX(-3px);
+  }
+  60% {
+    transform: translateX(2px);
+  }
+  75% {
+    transform: translateX(-1px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-shake {
+    animation: none;
+  }
+}
+
+/* Transient highlight on lines that changed on disk while the file was
+   open. Monaco line decorations inject the class via the view-line's
+   margin — the !important keeps the background visible against
+   Monaco's own hover / selection layers for the ~1.5s flash. */
+.ui-flash-added {
+  background: rgba(63, 185, 80, 0.18) !important;
+  transition: background 600ms ease-out;
+}
+
+/* Red flash on the line that replaced a deleted one — only fires when
+   the deletion was NOT paired with an add at the same spot (that case
+   is already covered by .ui-flash-added). */
+.ui-flash-removed {
+  background: rgba(248, 81, 73, 0.18) !important;
+  transition: background 600ms ease-out;
+}
+
+/* Rendered-markdown viewer (viewers/markdown/MarkdownPreview.tsx).
+
+   Two things are done in CSS rather than in React components:
+
+   1. INLINE CODE. react-markdown gives the same <code> element to inline
+      spans and to fence bodies; telling them apart in JS means threading the
+      parent through, while `:not(pre) > code` says it exactly. The fence
+      chrome (language label, copy) stays a component — that part isn't
+      expressible here.
+   2. SYNTAX COLORS. rehype-highlight emits highlight.js's class names but no
+      theme. Shipping one of highlight.js's stylesheets would hard-code a
+      palette that ignores the tenant's theme tokens, so the token classes are
+      mapped onto our own variables instead — one small block, correct in
+      light, dark, and every runtime palette. */
+.md-preview :not(pre) > code {
+  border: 1px solid var(--color-border);
+  border-radius: 0.25rem;
+  background: var(--color-surface-2);
+  padding: 0.05rem 0.3rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.85em;
+}
+
+.md-preview .hljs-comment,
+.md-preview .hljs-quote {
+  color: var(--color-text-dim);
+  font-style: italic;
+}
+.md-preview .hljs-keyword,
+.md-preview .hljs-selector-tag,
+.md-preview .hljs-literal,
+.md-preview .hljs-doctag {
+  color: #c678dd;
+}
+.md-preview .hljs-string,
+.md-preview .hljs-regexp,
+.md-preview .hljs-addition {
+  color: #98c379;
+}
+.md-preview .hljs-number,
+.md-preview .hljs-symbol,
+.md-preview .hljs-bullet {
+  color: #d19a66;
+}
+.md-preview .hljs-title,
+.md-preview .hljs-section,
+.md-preview .hljs-name {
+  color: var(--color-accent);
+}
+.md-preview .hljs-attr,
+.md-preview .hljs-attribute,
+.md-preview .hljs-variable,
+.md-preview .hljs-template-variable {
+  color: #56b6c2;
+}
+.md-preview .hljs-type,
+.md-preview .hljs-built_in,
+.md-preview .hljs-class .hljs-title {
+  color: #e5c07b;
+}
+.md-preview .hljs-deletion {
+  color: #e06c75;
+}
+.md-preview .hljs-emphasis {
+  font-style: italic;
+}
+.md-preview .hljs-strong {
+  font-weight: 600;
+}
+
+/* Placeholder for the contenteditable composer input (MentionInput).
+   A textarea's ``placeholder`` has no equivalent on a contenteditable
+   div — show one via ::before only while the editor is truly empty
+   (no text and no chip). Inside the editable so it inherits the same
+   padding/typography, so it lines up with where text will appear. */
+[data-mention-input]:empty::before {
+  content: attr(data-placeholder);
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+/* A chat table sized to its rows: AG Grid's auto-height layout otherwise
+   keeps a 150px floor, which leaves a blank band under a short table. */
+[data-interactive-table] .ag-layout-auto-height .ag-center-cols-viewport,
+[data-interactive-table] .ag-layout-auto-height .ag-center-cols-container {
+  min-height: 0;
+}
+
+/* A sortable header hints at sorting only under the pointer; a sorted
+   column keeps its arrow. */
+[data-interactive-table] .ag-header-cell:not(:hover) .ag-sort-none-icon {
+  opacity: 0;
+}
+[data-interactive-table] .ag-header-cell:hover .ag-sort-none-icon {
+  opacity: 0.5;
+}
+[data-interactive-table] .ag-header-cell-sortable {
+  cursor: pointer;
+}
+
+/* A table wider than its message: a slim sideways scrollbar that is always
+   drawn, so cut-off columns are never a surprise on overlay-scrollbar
+   systems. */
+[data-interactive-table] .ag-body-horizontal-scroll-viewport {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border) var(--color-surface);
+}
+[data-interactive-table]
+  .ag-body-horizontal-scroll-viewport::-webkit-scrollbar {
+  height: 8px;
+}
+[data-interactive-table]
+  .ag-body-horizontal-scroll-viewport::-webkit-scrollbar-track {
+  background: var(--color-surface);
+}
+[data-interactive-table]
+  .ag-body-horizontal-scroll-viewport::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: 4px;
+}
+
+/* "Download PDF" on a dashboard block: print that block alone. Everything
+   that neither is nor contains the target is removed from the print, and
+   the target's ancestors drop their app-shell clipping so it can flow
+   across pages. */
+@media print {
+  body.print-dashboard
+    *:not(
+      [data-print-target],
+      [data-print-target] *,
+      :has([data-print-target])
+    ) {
+    display: none !important;
+  }
+  body.print-dashboard :has([data-print-target]) {
+    display: block !important;
+    position: static !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+  }
+  body.print-dashboard [data-print-target] {
+    margin: 0 !important;
+    border: 0 !important;
+    print-color-adjust: exact;
+  }
+  body.print-dashboard [data-print-target] [data-print-hide] {
+    display: none !important;
+  }
+}

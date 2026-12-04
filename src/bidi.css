@@ -1,0 +1,51 @@
+/* One page layout for every language, except the side panels (sidebar, rail,
+   phone drawer), which sit on the side the install's language starts from
+   (i18n uiDir). Text with no dir of its own reads in the direction of its
+   first strong letter, so a
+   right-to-left label keeps its punctuation in place inside the same layout an
+   English one uses. Prose (paragraphs, list items, inputs) also aligns to its
+   own side; short labels and headings stay on the layout's side, in line with
+   the rows around them. Blocks that set dir (chat messages, markdown, code)
+   keep theirs. In the base layer, so an alignment utility still wins. */
+@layer base {
+  :where(h1, h2, h3, h4, h5, h6, label, legend, dt):not([dir]) {
+    unicode-bidi: plaintext;
+    text-align: match-parent;
+    text-align: -webkit-match-parent;
+  }
+  :where(p, li, dd, figcaption, blockquote, input, textarea):not([dir]) {
+    unicode-bidi: plaintext;
+    text-align: start;
+  }
+}
+
+/* A short value in a row of labels (a key-value list's value, a page's
+   one-line intro) stays on the layout's side like the label beside it, and
+   still reads in its own direction. */
+.ui-layout-side {
+  text-align: match-parent;
+  text-align: -webkit-match-parent;
+}
+
+/* The live status shimmer sweeps start to end in the label's own direction. */
+.ui-text-shimmer:dir(rtl) {
+  animation-direction: reverse;
+}
+
+/* Icons that point (a panel edge, a chevron) face the way their side reads.
+   An open disclosure chevron turns down from either side. */
+.ui-flip-rtl:dir(rtl) {
+  scale: -1 1;
+}
+.ui-flip-rtl.ui-turned {
+  rotate: 90deg;
+}
+.ui-flip-rtl.ui-turned:dir(rtl) {
+  rotate: -90deg;
+}
+
+/* react-window pins its list to an inline `direction: ltr`; a list that
+   carries this class reads in the direction of the panel it sits in. */
+.ui-follow-dir {
+  direction: inherit !important;
+}

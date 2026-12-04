@@ -1,0 +1,54 @@
+replicaCount: 1
+
+image:
+  repository: ghcr.io/korals-ai/chat-ui
+  # REQUIRED: the image version (optionally tag@digest).
+  tag: ""  # @schema required:true;minLength:1
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+
+# REQUIRED: the whole /config.json, as one JSON string, written verbatim by the
+# image (CONFIG_JSON): maxUploadSizeMb and the install-wide look. A provider
+# site has no apiBaseUrl and no providerSlug: the web app calls its own origin
+# and takes the provider, its theme and its manifest from that origin
+# (/api/public-config, /manifest.webmanifest, which identity serves on every
+# provider address); the chart refuses both keys. The install's staff site
+# sets "staffSite": true: it signs in with the platform login client.
+configJson: ""  # @schema required:true;minLength:1
+
+extraEnv: []
+
+service:
+  type: ClusterIP
+  port: 80
+
+# The web app's route (templates/httproute.yaml). REQUIRED: gatewayName,
+# gatewayNamespace and installListener (the shared Gateway's listener,
+# sectionName, serving *.<install domain>: the route's one parent). Then
+# exactly one of:
+# - installWildcard: the install domain's wildcard, e.g. "*.example.com": the
+#   provider web app, one release per install, and the edge reconciler
+#   copies its route onto every other platform's wildcard and own domains;
+# - staffHost: the install's staff host, e.g. admin.example.com: the staff
+#   site (configJson "staffSite": true); installWildcard is then "", which
+#   says this release serves no provider address.
+route:
+  gatewayName: ""  # @schema required:true;minLength:1
+  gatewayNamespace: ""  # @schema required:true;minLength:1
+  installListener: ""  # @schema required:true;minLength:1
+  installWildcard: ""  # @schema required:true
+  staffHost: ""
+
+# Ingress fence: only the edge's Envoy pods reach the pod. REQUIRED: the
+# namespace those Envoy pods run in.
+networkPolicy:
+  gatewayNamespace: ""  # @schema required:true;minLength:1
+
+resources:
+  requests:
+    memory: 32Mi
+    cpu: 10m
+  limits:
+    memory: 96Mi
+    cpu: 200m

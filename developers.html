@@ -1,0 +1,81 @@
+<!doctype html>
+<!--
+  Developer API reference — a static page (no SPA involvement) rendering each
+  platform service's live OpenAPI schema with Swagger UI. The schemas come
+  from <apiBaseUrl>/api/openapi/<service>.json. apiBaseUrl is read from /config.json at load, same seam
+  the SPA uses (runtimeConfig.ts) — empty means same-origin. Swagger UI is
+  the pinned swagger-ui-dist package, bundled by Vite as a second page entry
+  (src/developers/main.ts): the page loads nothing from a third-party origin,
+  so it works offline and no CDN script runs on the app's origin.
+
+  The platform is infra for multi-tenant agent runs: everything the UI can do
+  is a documented API call (REST here + the session WebSocket). This page is the REST half of "use it without our UI".
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>API reference</title>
+    <style>
+      body {
+        margin: 0;
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial,
+          sans-serif;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 12px 20px;
+        border-bottom: 1px solid #e5e5e0;
+        background: #fafaf8;
+      }
+      header h1 {
+        font-size: 15px;
+        margin: 0;
+      }
+      header p {
+        font-size: 12px;
+        color: #666;
+        margin: 0;
+      }
+      select {
+        margin-left: auto;
+        font-size: 13px;
+        padding: 4px 8px;
+      }
+      #fallback {
+        display: none;
+        padding: 24px;
+        font-size: 14px;
+        color: #7a2e22;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>API reference</h1>
+        <p>
+          Every capability of the UI is a documented API call — REST below; the
+          session WebSocket contract is documented by the platform.
+        </p>
+      </div>
+      <select id="service" aria-label="Service">
+        <option value="dispatcher">
+          dispatcher — chats, files, workspaces
+        </option>
+        <option value="identity">identity — users, teams, connectors</option>
+        <option value="billing">billing — usage &amp; subscription</option>
+        <option value="transcribe">transcribe — dictation</option>
+      </select>
+    </header>
+    <div id="swagger-ui"></div>
+    <p id="fallback">
+      Couldn&#39;t load the site configuration. The raw schemas are available at
+      <code>/api/openapi/&lt;service&gt;.json</code>.
+    </p>
+    <script type="module" src="/src/developers/main.ts"></script>
+  </body>
+</html>

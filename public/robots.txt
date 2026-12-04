@@ -1,0 +1,4 @@
+# Crawlers may read every page; the staff site answers each page with
+# X-Robots-Tag: noindex instead, which a crawler only sees when not blocked.
+User-agent: *
+Disallow:

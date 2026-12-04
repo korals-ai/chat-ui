@@ -1,0 +1,38 @@
+import { useEffect, useState, type ReactNode } from "react";
+import { useLocation } from "react-router-dom";
+import { useAuth } from "react-oidc-context";
+
+import { enterAccount } from "@/auth/accountScope";
+import {
+  onSelectionChangedInAnotherTab,
+  reloadIfSelectionMoved,
+} from "@/auth/activeTenant";
+
+// Nothing below renders until the page has entered its account, so every
+// request, socket and stored value reads the one account the page acts for.
+export function AccountGate({ children }: { children: ReactNode }) {
+  const auth = useAuth();
+  const user = auth.user?.profile.sub ?? null;
+  const [entered, setEntered] = useState(false);
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    if (entered || auth.isLoading) return;
+    enterAccount(user);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setEntered(true);
+  }, [entered, auth.isLoading, user]);
+
+  useEffect(() => {
+    if (!entered) return;
+    return onSelectionChangedInAnotherTab(() =>
+      reloadIfSelectionMoved(window.location.pathname),
+    );
+  }, [entered]);
+
+  useEffect(() => {
+    if (entered) reloadIfSelectionMoved(pathname);
+  }, [entered, pathname]);
+
+  return entered ? children : null;
+}

@@ -1,0 +1,12 @@
+# The pages the staff site's app routes (src/staff/StaffApp.tsx); the same
+# rules as provider.map. The app's own catch-all ("*", a redirect to
+# /providers) is not a page: any other path still opens the app, with a 404.
+~*^/$                   1;
+~*^/auth/callback/?$    1;
+~*^/providers/?$        1;
+~*^/providers/new/?$    1;
+~*^/providers/[^/]+/?$  1;
+~*^/tools/?$            1;
+~*^/files/?$            1;
+~*^/connectors/?$       1;
+~*^/staff/?$            1;

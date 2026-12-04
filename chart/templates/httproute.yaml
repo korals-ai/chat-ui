@@ -1,0 +1,77 @@
+{{- /*
+The web app's route. One release serves one of two sites, chosen by which
+value the install sets (exactly one; both or neither refuse to render):
+- route.installWildcard: the provider web app on the install wildcard,
+  "*.<install domain>". It is a
+  provider-address route, labelled korals.ai/address-route, so the edge
+  reconciler copies it onto every other platform's wildcard and each live
+  own domain; Envoy picks the more specific /api/, /realms/... routes of the
+  other charts first, everything else is this SPA.
+- route.staffHost: the install's staff site on one exact install host
+  (admin.<install>), never copied anywhere; route.installWildcard is then
+  "", the explicit "this release serves no provider address".
+Both have one parent, route.installListener (the Gateway's wildcard listener
+for the install domain): an install host under the install domain must not
+get a listener and certificate of its own, which would pin the wildcard
+listener to HTTP/1.1 (Envoy's OverlappingTLSConfig).
+*/ -}}
+{{- $wildcard := .Values.route.installWildcard }}
+{{- $staff := .Values.route.staffHost }}
+{{- if not (kindIs "string" $wildcard) }}
+{{- fail "route.installWildcard is REQUIRED as a string: the install domain's wildcard (e.g. *.example.com) for the provider web app, or \"\" for the staff site (route.staffHost)" }}
+{{- end }}
+{{- if and $wildcard $staff }}
+{{- fail "route.installWildcard and route.staffHost are both set: a release is the provider web app or the staff site, never both" }}
+{{- end }}
+{{- if not (or $wildcard $staff) }}
+{{- fail "route.installWildcard is REQUIRED (the provider web app) unless route.staffHost names the staff site's host" }}
+{{- end }}
+{{- if and $wildcard (not (hasPrefix "*." $wildcard)) }}
+{{- fail (printf "route.installWildcard is the install domain's wildcard starting with *., got %q" $wildcard) }}
+{{- end }}
+{{- $name := include "chat-ui.fullname" . }}
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "chat-ui.labels" . | nindent 4 }}
+    {{- if $wildcard }}
+    korals.ai/address-route: "true"
+    {{- end }}
+    korals.ai/route-policy: {{ $name }}
+spec:
+  parentRefs:
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: {{ required "route.gatewayName is REQUIRED: the shared Gateway" .Values.route.gatewayName }}
+    namespace: {{ required "route.gatewayNamespace is REQUIRED: the shared Gateway's namespace" .Values.route.gatewayNamespace }}
+    sectionName: {{ required "route.installListener is REQUIRED: the Gateway listener (sectionName) serving *.<install domain>" .Values.route.installListener }}
+  hostnames:
+  - {{ $wildcard | default $staff | quote }}
+  rules:
+  - backendRefs:
+    - name: {{ $name }}
+      port: {{ .Values.service.port }}
+---
+# nginx serves the image's own precompressed assets (.br q11, .gz level 9), so
+# the edge must not compress this route: Envoy Gateway strips Accept-Encoding
+# from every request on a route it compresses (v1.8.2
+# internal/xds/translator/compressor.go), and nginx then answers raw bytes.
+# With no mergeType this policy replaces the install's Gateway-wide one for
+# this route, so the route gets no edge compressor; any traffic feature the
+# install later adds at the Gateway must be repeated here. It selects the
+# route by korals.ai/route-policy, so the edge reconciler's copies (other
+# platforms' wildcards, own domains) get it too.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "chat-ui.labels" . | nindent 4 }}
+spec:
+  targetSelectors:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      matchLabels:
+        korals.ai/route-policy: {{ $name }}

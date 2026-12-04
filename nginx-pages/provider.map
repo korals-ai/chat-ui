@@ -1,0 +1,16 @@
+# The pages a provider site's app routes (src/App.tsx). A path listed here is
+# answered with the app and a 200; any other path with the app and a 404, so
+# a person still sees the page and a crawler sees that it does not exist
+# (nginx.conf, @app_page). Case-insensitive with an optional trailing slash,
+# as react-router matches. tests/appPages.test.ts fails when this list and
+# the routes disagree.
+~*^/$                   1;
+~*^/billing/?$          1;
+~*^/settings/?$         1;
+~*^/auth/callback/?$    1;
+~*^/invite/[^/]+/?$     1;
+~*^/app-pass/?$         1;
+~*^/about/?$            1;
+~*^/terms/?$            1;
+~*^/privacy/?$          1;
+~*^/workspace(/.*)?$    1;
