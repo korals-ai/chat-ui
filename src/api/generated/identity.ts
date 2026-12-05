@@ -2206,6 +2206,52 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/platform/owners/{owner_id}/admins": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Platform List Owner Admins
+         * @description The persons who administer every provider of this owner, by email.
+         */
+        get: operations["platform_list_owner_admins_api_platform_owners__owner_id__admins_get"];
+        put?: never;
+        /**
+         * Platform Grant Owner Admin
+         * @description Make the person of this email an admin of every provider of the owner,
+         *     from whichever account they sign in with there. The person need not have
+         *     signed in anywhere yet; granting twice changes nothing.
+         */
+        post: operations["platform_grant_owner_admin_api_platform_owners__owner_id__admins_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/platform/owners/{owner_id}/admins/{person_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Platform Revoke Owner Admin
+         * @description 404 when the person is not an admin of the owner.
+         */
+        delete: operations["platform_revoke_owner_admin_api_platform_owners__owner_id__admins__person_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/platform/providers": {
         parameters: {
             query?: never;
@@ -3969,6 +4015,28 @@ export interface components {
         OAuthStartOut: {
             /** Authorize Url */
             authorize_url: string;
+        };
+        /** OwnerAdminIn */
+        OwnerAdminIn: {
+            /** Email */
+            email: string;
+        };
+        /** OwnerAdminOut */
+        OwnerAdminOut: {
+            /**
+             * Person Id
+             * Format: uuid
+             */
+            person_id: string;
+            /** Email */
+            email: string;
+            /** Granted By */
+            granted_by: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
         };
         /** OwnerOut */
         OwnerOut: {
@@ -11207,6 +11275,108 @@ export interface operations {
                 authorization?: string | null;
             };
             path: {
+                person_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    platform_list_owner_admins_api_platform_owners__owner_id__admins_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                owner_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnerAdminOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    platform_grant_owner_admin_api_platform_owners__owner_id__admins_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                owner_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OwnerAdminIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnerAdminOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    platform_revoke_owner_admin_api_platform_owners__owner_id__admins__person_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                owner_id: string;
                 person_id: string;
             };
             cookie?: never;
