@@ -70,6 +70,7 @@ export const fa: Record<AccountKey, string> = {
   accountMenuLabel: "منوی حساب",
   accountMenuLabelOutOfCredit: "منوی حساب، اعتبار تمام شده",
   accountMenuLabelLowCredit: "منوی حساب، اعتبار کم است",
+  accountMenuLabelNegativeCredit: "منوی حساب، اعتبار منفی: {amount}",
   accountMenuWorkspaces: "{@workspaces}",
   accountMenuUnnamedWorkspace: "{@workspace} بی‌نام",
   accountMenuManageBilling: "مدیریت صورت‌حساب",

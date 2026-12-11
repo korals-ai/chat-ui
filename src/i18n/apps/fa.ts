@@ -20,6 +20,7 @@ export const fa: Record<AppsKey, string> = {
   appsPrivateHint: "فقط اعضای این {@team} می‌توانند بازش کنند.",
   appsPublicHint: "هر کسی که نشانی را داشته باشد می‌تواند بازش کند.",
   appsStateStopped: "متوقف",
+  appsPausedNoCredit: "متوقف: اعتبار تمام شده",
   appsStateDeleted: "حذف‌شده",
   appsLive: "فعال",
   appsStarting: "در حال راه‌اندازی…",

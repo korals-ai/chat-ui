@@ -443,6 +443,7 @@ function ReleaseEntry({
     current &&
     !serving &&
     status.kind !== "stopped" &&
+    status.kind !== "paused" &&
     status.kind !== "deleted";
   const marker = serving ? (
     <span

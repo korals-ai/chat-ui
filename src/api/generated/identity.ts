@@ -5460,6 +5460,11 @@ export interface components {
              * @enum {string}
              */
             desired_state: "running" | "stopped";
+            /**
+             * Pause Reason
+             * @description Why an app whose desired_state is running runs nothing: ``no_credit`` while its team is out of credit (its own prepaid credit, or its provider's owner balance, at or below zero); its pods are stopped and come back by themselves once credit returns. Null otherwise, and for a stopped app.
+             */
+            pause_reason: "no_credit" | null;
             /** Current Release */
             current_release: number;
             /** Image Digest */
@@ -10991,6 +10996,13 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["AppReleaseOut"];
                 };
+            };
+            /** @description The team is out of credit: a deploy, a new app, a rollback or a start that would leave the app running is refused while its apps are paused for credit; stop, delete and access changes still go through: {detail} */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description The provider does not allow public apps, or (workspace) the acting user is not a member: {detail} */
             403: {

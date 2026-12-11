@@ -19,6 +19,7 @@ export const en = {
   appsPrivateHint: "Only members of this {@team} can open it.",
   appsPublicHint: "Anyone with the address can open it.",
   appsStateStopped: "Stopped",
+  appsPausedNoCredit: "Paused: out of credit",
   appsStateDeleted: "Deleted",
   appsLive: "Live",
   appsStarting: "Starting…",

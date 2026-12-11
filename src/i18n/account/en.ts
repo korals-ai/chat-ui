@@ -68,6 +68,7 @@ export const en = {
   accountMenuLabel: "Account menu",
   accountMenuLabelOutOfCredit: "Account menu, out of credit",
   accountMenuLabelLowCredit: "Account menu, credit is low",
+  accountMenuLabelNegativeCredit: "Account menu, credit below zero: {amount}",
   accountMenuWorkspaces: "{@Workspaces}",
   accountMenuUnnamedWorkspace: "Unnamed {@workspace}",
   accountMenuManageBilling: "Manage billing",

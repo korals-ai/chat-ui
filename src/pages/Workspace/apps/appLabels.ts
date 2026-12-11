@@ -10,7 +10,7 @@ import type { CompanyMember } from "@/types";
 const MEMBERS_KEY = ["company-members"];
 
 // What an app does now, partitioned as the agent's list_apps says it:
-// stopped, serving, failed or
+// stopped, paused for credit, serving, failed or
 // starting, each with what serves meanwhile (an earlier release, or nothing).
 type AppStatus =
   | { kind: "live" }
@@ -19,6 +19,7 @@ type AppStatus =
   | { kind: "failing"; serving: number; n: number }
   | { kind: "failed"; n: number }
   | { kind: "stopped" }
+  | { kind: "paused" }
   | { kind: "deleted" };
 
 export type AppTone = "good" | "busy" | "calm" | "bad" | "idle";
@@ -26,6 +27,7 @@ export type AppTone = "good" | "busy" | "calm" | "bad" | "idle";
 export function appStatus(app: App): AppStatus {
   if (app.desired_state === "stopped") return { kind: "stopped" };
   if (app.desired_state === "deleted") return { kind: "deleted" };
+  if (app.pause_reason === "no_credit") return { kind: "paused" };
   if (app.ready) return { kind: "live" };
   const serving =
     app.observed_release !== null &&
@@ -53,6 +55,7 @@ export function appStatusTone(status: AppStatus): AppTone {
     case "failed":
       return "bad";
     case "stopped":
+    case "paused":
     case "deleted":
       return "idle";
   }
@@ -98,6 +101,8 @@ export function appStatusLabel(status: AppStatus): string {
       return t("appsFailed");
     case "stopped":
       return t("appsStateStopped");
+    case "paused":
+      return t("appsPausedNoCredit");
     case "deleted":
       return t("appsStateDeleted");
   }

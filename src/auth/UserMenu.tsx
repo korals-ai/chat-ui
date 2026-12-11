@@ -25,6 +25,7 @@ import Avatar from "@/components/Avatar";
 import CreditDialog from "@/components/credit/CreditDialog";
 import {
   creditLevel,
+  isCreditNegative,
   isServicePaused,
   useCredit,
 } from "@/components/credit/useCredit";
@@ -125,6 +126,12 @@ export default function UserMenu({ onSignInClick, onSignUpClick }: Props = {}) {
   // An empty owner balance: the credit dialog's top-up would not help, so
   // the item says so and opens the paused page instead.
   const paused = isServicePaused(prepaidCredit ?? undefined);
+  // A team balance below zero is shown as the signed number, in the danger
+  // colour; "out of credit" is the wording only for a shut gate at zero.
+  const negative = prepaidCredit ? isCreditNegative(prepaidCredit) : false;
+  const balance = prepaidCredit
+    ? formatMoney(prepaidCredit.balance_cents, prepaidCredit.currency)
+    : "";
 
   return (
     <>
@@ -138,11 +145,13 @@ export default function UserMenu({ onSignInClick, onSignUpClick }: Props = {}) {
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]",
             )}
             aria-label={
-              level === "empty"
-                ? t("accountMenuLabelOutOfCredit")
-                : level === "low"
-                  ? t("accountMenuLabelLowCredit")
-                  : t("accountMenuLabel")
+              level === "empty" && negative && !paused
+                ? t("accountMenuLabelNegativeCredit", { amount: balance })
+                : level === "empty"
+                  ? t("accountMenuLabelOutOfCredit")
+                  : level === "low"
+                    ? t("accountMenuLabelLowCredit")
+                    : t("accountMenuLabel")
             }
           >
             <span className="relative">
@@ -290,17 +299,16 @@ export default function UserMenu({ onSignInClick, onSignUpClick }: Props = {}) {
                 <span
                   className={cn(
                     "shrink-0 tabular-nums",
-                    CREDIT_LEVEL_TEXT[level],
+                    CREDIT_LEVEL_TEXT[negative ? "empty" : level],
                   )}
                 >
-                  {paused
-                    ? t("servicePaused")
-                    : level === "empty"
-                      ? t("outOfCredit")
-                      : formatMoney(
-                          prepaidCredit.balance_cents,
-                          prepaidCredit.currency,
-                        )}
+                  {paused ? (
+                    t("servicePaused")
+                  ) : level === "empty" && !negative ? (
+                    t("outOfCredit")
+                  ) : (
+                    <bdi data-testid="credit-menu-balance">{balance}</bdi>
+                  )}
                 </span>
               </DropdownMenu.Item>
             )}

@@ -26,6 +26,10 @@ export interface App {
   url: string;
   access: AppAccess;
   desired_state: AppDesiredState;
+  // "no_credit": a running app paused while its team is out of credit; it
+  // starts again by itself once credit is added. Absent from an identity
+  // older than the field.
+  pause_reason?: "no_credit" | null;
   current_release: number;
   image_digest: string;
   mcp_path: string | null;

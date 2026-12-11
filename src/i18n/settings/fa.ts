@@ -259,6 +259,8 @@ export const fa: Record<SettingsKey, string> = {
   settingsCreditLow: "اعتبار رو به پایان است.",
   settingsCreditEmpty:
     "اعتبار تمام شده است — برای پیام‌های جدید باید اعتبار را افزایش دهید.",
+  settingsCreditNegative:
+    "اعتبار منفی است — برای پیام‌های جدید باید اعتبار را به بیش از صفر برسانید.",
   settingsCreditRemaining: "اعتبار باقی‌مانده",
   settingsCreditRecentActivity: "فعالیت‌های اخیر",
   settingsCreditEntryLine: "{label} · {date}",

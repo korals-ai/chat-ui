@@ -248,6 +248,8 @@ export const en = {
   settingsCreditTopupCancelled: "Top-up cancelled. You haven't been charged.",
   settingsCreditLow: "Credit is running low.",
   settingsCreditEmpty: "Credit has run out — new messages need a top-up.",
+  settingsCreditNegative:
+    "Credit is below zero — new messages need a top-up that brings it above zero.",
   settingsCreditRemaining: "Remaining credit",
   settingsCreditRecentActivity: "Recent activity",
   settingsCreditEntryLine: "{label} · {date}",

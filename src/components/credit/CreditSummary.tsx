@@ -1,9 +1,16 @@
 import { t, type MessageKey } from "@/i18n";
 import { formatMoney } from "@/lib/formatMoney";
 import { product } from "@/lib/runtimeConfig";
+import { cn } from "@/lib/utils";
 
 import { creditEntryLabel } from "./creditEntryLabel";
-import { creditLevel, type Credit, type CreditLevel } from "./useCredit";
+import {
+  creditLevel,
+  isCreditNegative,
+  isServicePaused,
+  type Credit,
+  type CreditLevel,
+} from "./useCredit";
 
 const LEVEL_NOTE: Record<CreditLevel, MessageKey | null> = {
   ok: null,
@@ -12,7 +19,14 @@ const LEVEL_NOTE: Record<CreditLevel, MessageKey | null> = {
 };
 
 export function CreditSummary({ credit }: { credit: Credit }) {
-  const noteKey = LEVEL_NOTE[creditLevel(credit)];
+  const level = creditLevel(credit);
+  const negative = isCreditNegative(credit);
+  // A shut gate on a balance below zero says a top-up must cover the debt;
+  // the owner-balance pause keeps its own wording.
+  const noteKey: MessageKey | null =
+    level === "empty" && negative && !isServicePaused(credit)
+      ? "settingsCreditNegative"
+      : LEVEL_NOTE[level];
   const productName = product().name;
   return (
     <div className="flex flex-col gap-3">
@@ -21,10 +35,16 @@ export function CreditSummary({ credit }: { credit: Credit }) {
           {t("settingsCreditRemaining")}
         </div>
         <div
-          className="text-2xl font-medium text-[var(--color-text)]"
+          className={cn(
+            "text-2xl font-medium",
+            negative
+              ? "text-red-700 dark:text-red-400"
+              : "text-[var(--color-text)]",
+          )}
           data-testid="credit-balance"
+          data-negative={negative || undefined}
         >
-          {formatMoney(credit.balance_cents, credit.currency)}
+          <bdi>{formatMoney(credit.balance_cents, credit.currency)}</bdi>
         </div>
         {noteKey && (
           <div className="mt-1 text-xs text-amber-800">{t(noteKey)}</div>

@@ -72,6 +72,12 @@ export function creditLevel(credit: Credit): CreditLevel {
   return "ok";
 }
 
+// The team's own balance is below zero (usage drawn past what it had). Shown
+// as the signed number wherever the balance is shown, gate shut or not.
+export function isCreditNegative(credit: Credit): boolean {
+  return credit.balance_cents < 0;
+}
+
 // The server's own verdict, never re-derived from the balance: a koral that
 // charges nothing stays open at zero, and an empty owner balance shuts a team
 // that still has credit.
