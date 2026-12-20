@@ -40,8 +40,14 @@ export interface MeResponse {
   /** The public name the provider pins to this account; the UI shows it in
    *  place of the e-mail and writes the e-mail nowhere. */
   pinned_name?: string | null;
-  /** Banner links the provider shows to this account alone. */
-  nav_links?: { label: string; href: string }[];
+  /** The banner the provider shows to this account alone, in place of the
+   *  install's links: links, places not built yet ("soon") and search boxes. */
+  nav_links?: {
+    label: string;
+    href?: string;
+    kind?: "soon" | "search";
+    active?: boolean;
+  }[];
   role: UserRole;
   company: Company | null;
   memberships?: Membership[];

@@ -4927,13 +4927,24 @@ export interface components {
             pinned_name: string | null;
             /**
              * Nav Links
-             * @description Banner links the account's provider shows to this account alone; empty when it names none.
+             * @description The banner the account's provider names for this account alone, in place of the install's banner links; empty when it names none.
              */
             nav_links: {
                 /** Label */
                 label: string;
                 /** Href */
-                href: string;
+                href?: string;
+                /**
+                 * Kind
+                 * @description Absent for a link; soon: a place not built yet, with no href; search: a search box that sends its text as q to href.
+                 * @enum {string}
+                 */
+                kind?: "soon" | "search";
+                /**
+                 * Active
+                 * @description The link of the app the banner is in; absent when false.
+                 */
+                active?: boolean;
             }[];
             /**
              * Login Name

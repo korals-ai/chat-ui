@@ -31,11 +31,12 @@ interface FontFaceSpec {
   weight: number;
 }
 
-export interface BannerLink {
-  label: string;
-  href: string;
-  active: boolean;
-}
+/** One entry of the banner: a link, a place not built yet (shown dimmed,
+ *  not a link), or a search box that sends its text as `q` to `href`. */
+export type BannerLink =
+  | { kind: "link"; label: string; href: string; active: boolean }
+  | { kind: "soon"; label: string }
+  | { kind: "search"; label: string; href: string };
 
 export interface BrandTheme {
   lang: string | null;
@@ -44,8 +45,9 @@ export interface BrandTheme {
   font: { family: string; faces: FontFaceSpec[] } | null;
   markUrl: { light: string; dark: string } | null;
   /** A full-width app banner above the workspace, with links to the
-   *  install's other pages. Absent: the plain top bar. */
-  banner: { nav: BannerLink[] } | null;
+   *  install's other pages and, with `themeToggle`, a theme button. Absent:
+   *  the plain top bar. */
+  banner: { nav: BannerLink[]; themeToggle: boolean } | null;
   /** The install's own about page; `/about` sends the visitor there. Absent:
    *  the built-in page. */
   aboutUrl: string | null;
@@ -108,24 +110,36 @@ function mark(raw: unknown): BrandTheme["markUrl"] {
   return { light, dark: safeAssetUrl(o?.dark) ?? light };
 }
 
+function bannerEntry(raw: unknown): BannerLink | null {
+  const o = obj(raw);
+  const label = typeof o?.label === "string" ? o.label.trim() : "";
+  if (!label || [...label].length > 40) return null;
+  const kind = o?.kind ?? "";
+  if (kind === "soon") return { kind, label };
+  const href = safeAssetUrl(o?.href);
+  if (!href) return null;
+  // A GET form replaces its action's query with q, so a search URL has none.
+  if (kind === "search")
+    return /[?#]/.test(href) ? null : { kind, label, href };
+  return kind === ""
+    ? { kind: "link", label, href, active: o?.active === true }
+    : null;
+}
+
 function banner(raw: unknown): BrandTheme["banner"] {
   const o = obj(raw);
   if (!o) return null;
-  const nav: BannerLink[] = [];
-  for (const item of Array.isArray(o.nav) ? o.nav.slice(0, 8) : []) {
-    const link = obj(item);
-    const href = safeAssetUrl(link?.href);
-    const label = typeof link?.label === "string" ? link.label.trim() : "";
-    if (href && label && [...label].length <= 40)
-      nav.push({ label, href, active: link?.active === true });
-  }
-  return { nav };
+  const nav = (Array.isArray(o.nav) ? o.nav.slice(0, 8) : [])
+    .map(bannerEntry)
+    .filter((entry) => entry !== null);
+  return { nav, themeToggle: o.themeToggle === true };
 }
 
-/** The install's banner links, then the ones `/api/me` names for this account
- *  alone, held to the same URL and label rules. */
+/** The banner entries `/api/me` names for this account alone, held to the
+ *  same rules, replace the install's; an account with none keeps them. */
 export function bannerLinks(nav: BannerLink[], account: unknown): BannerLink[] {
-  return [...nav, ...(banner({ nav: account })?.nav ?? [])];
+  const own = banner({ nav: account })?.nav ?? [];
+  return own.length > 0 ? own : nav;
 }
 
 export function parseBrandTheme(raw: unknown): BrandTheme | null {

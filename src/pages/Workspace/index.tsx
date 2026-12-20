@@ -396,8 +396,9 @@ export default function Workspace() {
     setFocusMode(false);
     setChatCollapsed(false);
   }, [desktopViewerSplit]);
-  const themeNav = runtimeConfig()?.theme?.banner?.nav ?? null;
-  const bannerNav = themeNav && bannerLinks(themeNav, me.data?.nav_links);
+  const themeBanner = runtimeConfig()?.theme?.banner ?? null;
+  const bannerNav =
+    themeBanner && bannerLinks(themeBanner.nav, me.data?.nav_links);
   const chatHidden =
     desktopViewerSplit && activeView === null && (chatCollapsed || focusMode);
   const showSidebar = !isMobile && sidebarOpen && !focusMode;
@@ -732,7 +733,11 @@ export default function Workspace() {
       {isRenewError(auth.error) && (
         <SessionExpiredBanner onResignin={() => void auth.signinRedirect()} />
       )}
-      {bannerNav && <AppBanner nav={bannerNav}>{accountControls}</AppBanner>}
+      {bannerNav && (
+        <AppBanner nav={bannerNav} themeToggle={themeBanner.themeToggle}>
+          {accountControls}
+        </AppBanner>
+      )}
 
       <div dir={uiDir()} className="relative flex flex-1 overflow-hidden">
         {desktopMode ? (
