@@ -30,6 +30,7 @@ import { freshAccessToken } from "@/auth/freshToken";
 import { isSessionRestorePending } from "@/auth/sessionRestore";
 import { useApiClient, type ApiError } from "@/auth/apiClient";
 import { isRenewError } from "@/auth/renewError";
+import { framedByAnotherSite } from "@/auth/signInTab";
 import { SessionExpiredBanner } from "@/auth/SessionExpiredBanner";
 import type { MeResponse } from "@/auth/types";
 import { useSendBlocked } from "@/auth/useMe";
@@ -397,8 +398,12 @@ export default function Workspace() {
     setChatCollapsed(false);
   }, [desktopViewerSplit]);
   const themeBanner = runtimeConfig()?.theme?.banner ?? null;
+  // The site that frames the chat has its own banner, and a link of this one
+  // would open the site inside its own panel.
   const bannerNav =
-    themeBanner && bannerLinks(themeBanner.nav, me.data?.nav_links);
+    themeBanner &&
+    !framedByAnotherSite() &&
+    bannerLinks(themeBanner.nav, me.data?.nav_links);
   const chatHidden =
     desktopViewerSplit && activeView === null && (chatCollapsed || focusMode);
   const showSidebar = !isMobile && sidebarOpen && !focusMode;

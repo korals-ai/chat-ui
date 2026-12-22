@@ -3,6 +3,7 @@ import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "react-oidc-context";
 import { ArrowLeft, Building2, Users } from "lucide-react";
 
+import { framedByAnotherSite } from "@/auth/signInTab";
 import { useMe } from "@/auth/useMe";
 import { t, uiDir, withNodes, type MessageKey } from "@/i18n";
 import { cn } from "@/lib/utils";
@@ -161,13 +162,15 @@ export default function SettingsPage() {
 
   return (
     <div dir={uiDir()} className="mx-auto max-w-4xl px-4 py-8">
-      <Link
-        to="/"
-        className="inline-flex items-center gap-1 text-xs text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
-      >
-        <ArrowLeft className="ui-flip-rtl h-3.5 w-3.5" />
-        {t("settingsBackToApp")}
-      </Link>
+      {!framedByAnotherSite() && (
+        <Link
+          to="/"
+          className="inline-flex items-center gap-1 text-xs text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+        >
+          <ArrowLeft className="ui-flip-rtl h-3.5 w-3.5" />
+          {t("settingsBackToApp")}
+        </Link>
+      )}
 
       <h1 className="font-display mt-4 text-xl font-medium">
         {t("settingsTitle")}

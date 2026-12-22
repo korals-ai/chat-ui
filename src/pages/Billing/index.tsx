@@ -21,6 +21,7 @@ import {
 } from "@/components/credit/topupInput";
 import { isServicePaused, useCredit } from "@/components/credit/useCredit";
 import { t, uiDir } from "@/i18n";
+import { leaveApp } from "@/lib/leaveApp";
 import { cardAddComplete } from "./cardAddComplete";
 
 interface SetupIntentResponse {
@@ -309,7 +310,7 @@ function AlreadyConfigured({ companyId }: { companyId: string }) {
         {},
       );
       if (!r?.url) throw new Error(t("settingsBillingNoPortalUrl"));
-      window.location.assign(r.url);
+      leaveApp(r.url);
     } catch (err) {
       setError((err as Error).message ?? t("settingsBillingPortalFailed"));
       setLoading(false);

@@ -1,10 +1,12 @@
 import { useState } from "react";
 
 import { useApiClient, type ApiError } from "@/auth/apiClient";
+import { framedByAnotherSite } from "@/auth/signInTab";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { t } from "@/i18n";
 import { formatMoney } from "@/lib/formatMoney";
+import { leaveApp } from "@/lib/leaveApp";
 
 import { customAmountCents, topupPresets } from "./topupInput";
 import type { Credit } from "./useCredit";
@@ -40,7 +42,8 @@ export function TopupForm({ credit }: { credit: Credit }) {
         amount_cents: amount,
       });
       if (!r?.checkout_url) throw new Error(t("settingsTopupNoPaymentPage"));
-      window.location.assign(r.checkout_url);
+      leaveApp(r.checkout_url);
+      if (framedByAnotherSite()) setBusy(false);
     } catch (e) {
       const err = e as ApiError;
       setError(err.detail ?? err.message ?? t("settingsTopupStartFailed"));
