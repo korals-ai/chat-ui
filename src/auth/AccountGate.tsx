@@ -7,6 +7,7 @@ import {
   onSelectionChangedInAnotherTab,
   reloadIfSelectionMoved,
 } from "@/auth/activeTenant";
+import { restoreLandingDraft } from "@/lib/keptLandingDraft";
 
 // Nothing below renders until the page has entered its account, so every
 // request, socket and stored value reads the one account the page acts for.
@@ -19,6 +20,7 @@ export function AccountGate({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (entered || auth.isLoading) return;
     enterAccount(user);
+    restoreLandingDraft();
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setEntered(true);
   }, [entered, auth.isLoading, user]);

@@ -17,6 +17,18 @@ imagePullSecrets: []
 # sets "staffSite": true: it signs in with the platform login client.
 configJson: ""  # @schema required:true;minLength:1
 
+# The sites that may show the web app in a frame of their own page (a chat
+# panel on a provider's website), per provider address: the address's host to
+# the exact https origins allowed there. Every other address answers only its
+# own origin. The framing site must be on the address's own registrable domain
+# (example.com for chat.example.com), or the browser keeps the frame signed
+# out. {} : no other site. Refused on the staff site.
+#   frameAncestors:
+#     chat.example.com:
+#       - https://example.com
+#       - https://www.example.com
+frameAncestors: {}
+
 extraEnv: []
 
 service:

@@ -109,6 +109,17 @@ if grep -qE '^ *(compression|compressor|mergeType):' <<<"$btp"; then
 fi
 grep -q 'name: CONFIG_JSON' <<<"$out" || fail "CONFIG_JSON env did not render"
 grep -qF 'value: "{\"maxUploadSizeMb\":200}"' <<<"$out" || fail "CONFIG_JSON does not carry configJson verbatim"
+grep -A2 'name: FRAME_ANCESTORS' <<<"$out" | grep -qF 'value: ""' || fail "FRAME_ANCESTORS must render, empty, when no site may frame the app"
+FRAMES=(--set-json 'frameAncestors={"chat.acme.example":["https://acme.example","https://www.acme.example"],"b.acme.example":["https://b.example"]}')
+frames="$(helm template chat "$CHART" "${STUB[@]}" "${FRAMES[@]}")" || fail "helm template (frameAncestors)"
+grep -qF 'value: "b.acme.example https://b.example\nchat.acme.example https://acme.example https://www.acme.example"' <<<"$frames" \
+  || fail "FRAME_ANCESTORS must carry one line per address: its host, then its origins"
+if helm template chat "$CHART" "${STUB[@]}" --set-json 'frameAncestors={"chat.acme.example":[]}' >/dev/null 2>&1; then
+  fail "the chart rendered a frameAncestors address with no origin"
+fi
+if helm template chat "$CHART" "${BASE[@]}" --set-string route.installWildcard= --set route.staffHost=admin.acme.example "${FRAMES[@]}" >/dev/null 2>&1; then
+  fail "the chart rendered frameAncestors on the staff site"
+fi
 if grep -q 'MANIFEST_JSON' <<<"$out"; then fail "the retired MANIFEST_JSON env rendered (identity serves each provider's /manifest.webmanifest)"; fi
 for key in apiBaseUrl providerSlug; do
   printf '{"maxUploadSizeMb":200,"%s":"x"}' "$key" >"$BAD_CONFIG_FILE"

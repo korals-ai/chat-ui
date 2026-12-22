@@ -12,6 +12,9 @@
     "extraEnv": {
       "type": "array"
     },
+    "frameAncestors": {
+      "type": "object"
+    },
     "image": {
       "type": "object",
       "required": [

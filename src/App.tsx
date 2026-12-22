@@ -5,6 +5,7 @@ import Workspace from "@/pages/Workspace";
 import AcceptInvite from "@/pages/AcceptInvite";
 import AppPass from "@/pages/AppPass";
 import AuthCallback from "@/auth/AuthCallback";
+import { FramedSession } from "@/auth/FramedSession";
 import BillingGuard from "@/auth/BillingGuard";
 import { TokenBridge } from "@/auth/tokenBridge";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
@@ -32,6 +33,7 @@ export default function App() {
   return (
     <AccountGate>
       <TokenBridge />
+      <FramedSession />
       {}
       <ErrorBoundary
         onError={(error, info) =>

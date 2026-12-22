@@ -4,6 +4,7 @@ import type { AuthContextProps } from "react-oidc-context";
 import type { NavigateFunction } from "react-router-dom";
 
 import { decideAuthGate } from "@/auth/authGateDecision";
+import { framedByAnotherSite } from "@/auth/signInTab";
 import { createdWithoutAgent } from "@/hooks/useChatAgent";
 import { t } from "@/i18n";
 import { api } from "@/lib/api";
@@ -84,6 +85,19 @@ export function useChatCreation({
     [requireCanStartNewChat, selectChat, activeChatId, activeView],
   );
 
+  // The landing mounts again with this text (and the picked agent), unsent.
+  const giveBackToComposer = useCallback(
+    (text: string, opts: ComposerSubmitOptions) => {
+      saveLandingDraft({
+        text,
+        visibility: opts.visibility,
+        agent: opts.agent,
+      });
+      setEmptyStateKey((k) => k + 1);
+    },
+    [],
+  );
+
   const createChatInline = useCallback(
     async (trimmed: string, opts: ComposerSubmitOptions) => {
       setNav({ chatId: null }, true);
@@ -93,13 +107,8 @@ export function useChatCreation({
       // what was already chosen.
       const giveComposerBack = (message: string) => {
         setStartingMessage(null);
-        saveLandingDraft({
-          text: trimmed,
-          visibility: opts.visibility,
-          agent: opts.agent,
-        });
         setCreateError(message);
-        setEmptyStateKey((k) => k + 1);
+        giveBackToComposer(trimmed, opts);
       };
       try {
         const chat = await api.createChat({
@@ -129,7 +138,7 @@ export function useChatCreation({
     },
     // setCreateError is a state setter (stable); it is listed only because
     // it now arrives as an argument.
-    [setNav, setCreateError],
+    [setNav, setCreateError, giveBackToComposer],
   );
 
   const handleEmptyComposerSubmit = useCallback(
@@ -137,14 +146,20 @@ export function useChatCreation({
       const trimmed = text.trim();
       if (!trimmed) return;
       if (!ready) {
+        const decision = decideAuthGate({
+          ready,
+          authSettling,
+          hasStoredUser: !!auth.user,
+        });
+        if (decision === "authenticate" && framedByAnotherSite()) {
+          // The sign-in tab opens with the same text: sending it from here
+          // as well, once signed in, could start the chat twice.
+          giveBackToComposer(trimmed, opts);
+          signUp();
+          return;
+        }
         stashPendingFirstMessage({ text: trimmed, options: opts });
-        switch (
-          decideAuthGate({
-            ready,
-            authSettling,
-            hasStoredUser: !!auth.user,
-          })
-        ) {
+        switch (decision) {
           case "wait":
             break;
           case "recover":
@@ -168,6 +183,7 @@ export function useChatCreation({
       auth.user,
       recoverSession,
       createChatInline,
+      giveBackToComposer,
       signUp,
       sendBlocked,
       navigate,

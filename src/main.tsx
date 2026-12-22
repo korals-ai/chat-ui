@@ -19,6 +19,7 @@ import App from "./App";
 import FramedAppPass from "./pages/FramedAppPass";
 import { AutoRenew } from "@/auth/AutoRenew";
 import { signInScope, uiLocales } from "@/auth/oidcScope";
+import { takeAskParam } from "@/pages/Workspace/askParam";
 import { AppUpdateNotice } from "@/components/AppUpdateNotice";
 import { Toaster } from "@/components/ui/Toaster";
 import {
@@ -190,6 +191,7 @@ if (isFramedAppPass(window)) {
   tellParentNeedsPass(window);
   root.render(<FramedAppPass />);
 } else {
+  takeAskParam();
   root.render(
     <StrictMode>
       <Boot />

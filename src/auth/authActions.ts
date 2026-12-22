@@ -5,7 +5,9 @@ import type { components } from "@/api/generated/identity";
 import { type ApiClient, type ApiError } from "@/auth/apiClient";
 import { getPublicConfig } from "@/auth/config";
 import { fetchMe } from "@/auth/fetchMe";
+import { framedByAnotherSite, openSignInTab } from "@/auth/signInTab";
 import { signupRedirect } from "@/auth/signupRedirect";
+import { keepLandingDraft } from "@/lib/keptLandingDraft";
 
 /** A phone platform's sign-up refusals (POST /api/tenants detail.code). */
 export type PhoneRefusal =
@@ -80,10 +82,14 @@ export function useAuthActions(): AuthActions {
   const auth = useAuth();
 
   const signIn = useCallback(() => {
+    if (framedByAnotherSite()) return openSignInTab();
+    keepLandingDraft();
     void auth.signinRedirect({ extraQueryParams: {} });
   }, [auth]);
 
   const signUp = useCallback(() => {
+    if (framedByAnotherSite()) return openSignInTab();
+    keepLandingDraft();
     const cfg = getPublicConfig();
     if (cfg) void signupRedirect(cfg);
     else

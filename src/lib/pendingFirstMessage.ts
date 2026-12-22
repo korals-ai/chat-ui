@@ -1,4 +1,4 @@
-import { SIGNED_OUT, pageAccount, workspaceKey } from "@/auth/accountScope";
+import { stash, takeStashed } from "@/lib/signInStash";
 import type { ComposerSubmitOptions } from "@/pages/Workspace/EmptyChatState";
 
 // A first message sent before the session is ready waits in this tab until
@@ -13,38 +13,11 @@ interface PendingFirstMessage {
 }
 
 export function stashPendingFirstMessage(pending: PendingFirstMessage): void {
-  const key = workspaceKey(NAME);
-  try {
-    sessionStorage.setItem(key, JSON.stringify(pending));
-  } catch {
-    // Storage unavailable: the message is not kept across the sign-in.
-  }
+  stash(NAME, pending);
 }
 
 export function takePendingFirstMessage(): PendingFirstMessage | null {
-  const keys = [workspaceKey(NAME)];
-  if (pageAccount().user !== null) keys.push(workspaceKey(NAME, SIGNED_OUT));
-  for (const key of keys) {
-    const pending = take(key);
-    if (pending) return pending;
-  }
-  return null;
-}
-
-function take(key: string): PendingFirstMessage | null {
-  let raw: string | null;
-  try {
-    raw = sessionStorage.getItem(key);
-    sessionStorage.removeItem(key);
-  } catch {
-    return null;
-  }
-  if (!raw) return null;
-  try {
-    return parsePending(JSON.parse(raw));
-  } catch {
-    return null;
-  }
+  return takeStashed(NAME, parsePending);
 }
 
 function parsePending(value: unknown): PendingFirstMessage | null {

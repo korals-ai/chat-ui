@@ -730,9 +730,7 @@ export default function Workspace() {
   return (
     <div className="flex h-full flex-col">
       <IdlePresenceController />
-      {isRenewError(auth.error) && (
-        <SessionExpiredBanner onResignin={() => void auth.signinRedirect()} />
-      )}
+      {isRenewError(auth.error) && <SessionExpiredBanner onResignin={signIn} />}
       {bannerNav && (
         <AppBanner nav={bannerNav} themeToggle={themeBanner.themeToggle}>
           {accountControls}

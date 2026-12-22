@@ -35,7 +35,10 @@ Korals) for everything else: sign-in, the API, chats and files.
    does.
 3. **Build and serve it.** `npm ci && npm run build` writes `dist/`; serve
    it as static files with every unknown path falling back to `index.html`
-   (see `nginx.conf`, or build the `Dockerfile`).
+   (see `nginx.conf`, or build the `Dockerfile`). The built image takes
+   `/config.json` whole in `CONFIG_JSON` and, in `FRAME_ANCESTORS`, the sites
+   that may show your copy in a frame (`app.example.com https://example.com`,
+   one line per address; empty for none). Both must be set.
 
 Change anything you like. What stays the platform's: who may do what (the
 API checks every call), billing, and the tools the assistant can use.

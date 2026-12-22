@@ -141,6 +141,7 @@ function NewChatLanding({
   useEffect(() => {
     aui.composer.setText(readLandingDraft()?.text ?? "");
   }, [aui]);
+  const [opensWithText] = useState(() => Boolean(readLandingDraft()?.text));
   const isMobile = useIsMobile();
   // A provider admin's in-place edit changes the brand under this page:
   // re-read content() after it.
@@ -289,6 +290,9 @@ function NewChatLanding({
 
   const submit = () => {
     if (!input.trim()) return;
+    // Before onSubmit, which may leave for a sign-in that keeps the draft:
+    // a text being sent is no longer one.
+    saveLandingDraft(null);
     onSubmit(input, {
       intelligence,
       model,
@@ -296,7 +300,6 @@ function NewChatLanding({
       visibility,
       agent: agentName,
     });
-    saveLandingDraft(null);
     setInput("");
     setVisibility("team");
     onAgentChange(null);
@@ -395,6 +398,7 @@ function NewChatLanding({
                 onPasteFiles={onPasteFiles}
                 placeholder={t("composerPlaceholder")}
                 className={COMPOSER_INPUT_CLASS}
+                autoFocus={opensWithText}
               />
               <div className={COMPOSER_ACTIONS_CLASS}>
                 <ComposerLeftActions

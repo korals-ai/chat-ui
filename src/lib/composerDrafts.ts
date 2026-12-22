@@ -3,9 +3,10 @@ import type { Visibility } from "@/types";
 // Opening or closing a file swaps the page layout, which remounts the chat
 // pane and its composer. Unsent text lives here so the remount restores it.
 // In memory only: a reload or a workspace switch still drops it, so a pending
-// update never reloads the page by itself while any is here.
+// update never reloads the page by itself while any is here. A sign-in keeps
+// the landing's (keptLandingDraft.ts).
 
-interface LandingDraft {
+export interface LandingDraft {
   text: string;
   visibility: Visibility;
   /** The agent role picked for the chat being started; null: none. */
