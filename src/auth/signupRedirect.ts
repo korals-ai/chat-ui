@@ -6,6 +6,7 @@ import {
 
 import type { PublicConfig } from "@/auth/config";
 import { BASE_SCOPE, signInScope, uiLocales } from "@/auth/oidcScope";
+import { appUrl } from "@/lib/basePath";
 
 interface SignupOptions {
   login_hint?: string;
@@ -21,7 +22,7 @@ export function signupUserManagerSettings(
   return {
     authority: cfg.oidc_issuer,
     client_id: cfg.oidc_client_id,
-    redirect_uri: `${window.location.origin}/auth/callback`,
+    redirect_uri: appUrl("/auth/callback"),
     scope: opts.invitee ? BASE_SCOPE : signInScope(cfg),
     ui_locales: uiLocales(),
     response_type: "code",

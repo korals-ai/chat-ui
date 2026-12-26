@@ -1,4 +1,5 @@
 import type { AppAccess } from "@/lib/apps";
+import { routePath } from "@/lib/basePath";
 
 // A tenant app shown inside the chat:
 // an iframe on the app's own host. A private app's frame gets its pass from
@@ -70,7 +71,7 @@ function framed(win: Window): boolean {
 // ticket in the frame (the parent owns that, and an endless sign-in loop is
 // what a frame that mints on its own would do), only tell the parent.
 export function isFramedAppPass(win: Window): boolean {
-  return win.location.pathname === "/app-pass" && framed(win);
+  return routePath(win.location.pathname) === "/app-pass" && framed(win);
 }
 
 export function tellParentNeedsPass(win: Window): void {

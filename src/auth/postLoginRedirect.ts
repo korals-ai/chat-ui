@@ -1,7 +1,8 @@
 export const POST_LOGIN_REDIRECT_KEY = "postLoginRedirect";
 
-export function rememberPostLoginRedirect(href: string): void {
-  sessionStorage.setItem(POST_LOGIN_REDIRECT_KEY, href);
+/** The page to open after sign-in, as a route path. */
+export function rememberPostLoginRedirect(route: string): void {
+  sessionStorage.setItem(POST_LOGIN_REDIRECT_KEY, route);
 }
 
 export function takePostLoginRedirect(): string {

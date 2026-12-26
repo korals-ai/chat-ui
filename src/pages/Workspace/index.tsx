@@ -1,4 +1,5 @@
 import { lazy, useCallback, useEffect, useState } from "react";
+import { withBase } from "@/lib/basePath";
 import { downloadFile } from "@/lib/downloadFile";
 import { t, uiDir, type MessageKey } from "@/i18n";
 import { Maximize2, Menu, Minimize2, PanelRightClose } from "lucide-react";
@@ -411,7 +412,7 @@ export default function Workspace() {
     <>
       {!auth.isAuthenticated && !authSettling && (
         <a
-          href="/about"
+          href={withBase("/about")}
           className="text-xs text-[var(--color-text-muted)] hover:text-[var(--color-text)] transition-colors"
         >
           {t("about")}

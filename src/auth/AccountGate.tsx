@@ -7,6 +7,7 @@ import {
   onSelectionChangedInAnotherTab,
   reloadIfSelectionMoved,
 } from "@/auth/activeTenant";
+import { routePath } from "@/lib/basePath";
 import { restoreLandingDraft } from "@/lib/keptLandingDraft";
 
 // Nothing below renders until the page has entered its account, so every
@@ -28,7 +29,7 @@ export function AccountGate({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!entered) return;
     return onSelectionChangedInAnotherTab(() =>
-      reloadIfSelectionMoved(window.location.pathname),
+      reloadIfSelectionMoved(routePath(window.location.pathname)),
     );
   }, [entered]);
 

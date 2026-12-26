@@ -19,6 +19,7 @@ import App from "./App";
 import FramedAppPass from "./pages/FramedAppPass";
 import { AutoRenew } from "@/auth/AutoRenew";
 import { signInScope, uiLocales } from "@/auth/oidcScope";
+import { addBaseSlash, appUrl, withBase } from "@/lib/basePath";
 import { takeAskParam } from "@/pages/Workspace/askParam";
 import { AppUpdateNotice } from "@/components/AppUpdateNotice";
 import { Toaster } from "@/components/ui/Toaster";
@@ -77,8 +78,8 @@ function oidcConfig(cfg: SignInConfig): AuthProviderProps {
   return {
     authority: cfg.oidc_issuer,
     client_id: cfg.oidc_client_id,
-    redirect_uri: `${window.location.origin}/auth/callback`,
-    post_logout_redirect_uri: `${window.location.origin}/`,
+    redirect_uri: appUrl("/auth/callback"),
+    post_logout_redirect_uri: appUrl("/"),
     scope: signInScope(cfg),
     ui_locales: uiLocales(),
     response_type: "code",
@@ -164,7 +165,7 @@ function Boot() {
         >
           {}
           <TooltipProvider delayDuration={0} skipDelayDuration={0}>
-            <BrowserRouter>
+            <BrowserRouter basename={withBase("/")}>
               {staff ? (
                 <Suspense
                   fallback={
@@ -186,6 +187,7 @@ function Boot() {
   );
 }
 
+addBaseSlash();
 const root = createRoot(document.getElementById("root")!);
 if (isFramedAppPass(window)) {
   tellParentNeedsPass(window);

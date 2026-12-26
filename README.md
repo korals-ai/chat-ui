@@ -17,9 +17,10 @@ Korals address (`https://<name>.<platform domain>`, or your own domain on
 Korals) for everything else: sign-in, the API, chats and files.
 
 1. **Ask the platform to list your address.** Your koral's origins
-   (`https://app.example.com`, exactly as the browser shows it) are provider
-   data the platform's staff set. Once listed, your page may call the API
-   from that origin, and sign-in returns to it.
+   (`https://app.example.com`, exactly as the browser shows it, or
+   `https://example.com/assistant` for an app under a path of your site) are
+   provider data the platform's staff set. Once listed, your page may call
+   the API from that origin, and sign-in and payments return to it.
 2. **Point the app at your koral.** Serve a `/config.json` beside the app:
 
    ```json
@@ -38,7 +39,50 @@ Korals) for everything else: sign-in, the API, chats and files.
    (see `nginx.conf`, or build the `Dockerfile`). The built image takes
    `/config.json` whole in `CONFIG_JSON` and, in `FRAME_ANCESTORS`, the sites
    that may show your copy in a frame (`app.example.com https://example.com`,
-   one line per address; empty for none). Both must be set.
+   one line per address; empty for none), and in `BASE_PATH` the path the app
+   is served under (`/` at the root of its address). All three must be set.
+
+### Do you need to change the code?
+
+| You want | Use |
+| --- | --- |
+| Your name, logo, colours, font, and a header with links to your other pages | Your koral's brand and theme, set as data: no copy to run |
+| The chat under a path of your own site | This app unchanged, with `BASE_PATH` |
+| Other screens or behaviour | Your own version of the code |
+
+### Under a path of your site
+
+To serve the app at `https://example.com/assistant`:
+
+1. Have the platform list `https://example.com/assistant` (step 1). One
+   origin has one app.
+2. Run the image with `BASE_PATH=/assistant`: letters, digits, `-` and `_`
+   between slashes, no slash at the end.
+3. Have your site's proxy send `/assistant/` to it **without the prefix**, and
+   `/assistant` to `/assistant/`. In nginx (the slash after the port is what
+   drops the prefix):
+
+   ```nginx
+   location = /assistant { return 301 /assistant/$is_args$args; }
+   location /assistant/ {
+       proxy_pass http://chat-ui:80/;
+       proxy_set_header Host $http_host;
+   }
+   ```
+
+Without the image, build with `npm run build` and run
+`docker-entrypoint.d/42-base-path.sh`'s two edits on `dist/index.html` and
+`dist/developers.html` yourself: the prefix on their root addresses, and the
+path in `<meta name="base-path">`.
+
+**Every script on your site can act as the signed-in person.** A browser
+separates sites by origin, not by path, and the app keeps its sign-in in the
+origin's `localStorage`. An analytics tag, or a hole in another page of
+`example.com`, can then read it. If your site runs scripts you do not trust
+that far, give the app an address of its own (`https://chat.example.com`).
+
+In code: a `<Link>` or `navigate()` takes a path without the prefix; anything
+handed to the browser itself goes through `src/lib/basePath.ts`.
 
 Change anything you like. What stays the platform's: who may do what (the
 API checks every call), billing, and the tools the assistant can use.

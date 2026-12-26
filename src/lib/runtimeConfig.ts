@@ -1,5 +1,6 @@
 import { isGlossaryKey, type Glossary } from "@/i18n/glossary";
 
+import { withBase } from "./basePath";
 import { parseBrandTheme, type BrandTheme } from "./brandTheme";
 
 export interface ProductBranding {
@@ -28,7 +29,7 @@ export const DEFAULT_PRODUCT: ProductBranding = {
   supportEmail: "",
   legalEmail: "",
   privacyEmail: "",
-  logoUrl: "/logo.svg",
+  logoUrl: withBase("/logo.svg"),
   faviconUrl: "",
   operatorAddress: "",
   serviceDescription: "",
@@ -272,7 +273,7 @@ function parseRuntimeConfig(json: unknown): RuntimeConfig {
 async function fetchRuntimeConfig(): Promise<RuntimeConfig> {
   let r: Response;
   try {
-    r = await fetch(`/config.json${devProfileQuery()}`, {
+    r = await fetch(withBase(`/config.json${devProfileQuery()}`), {
       cache: "no-store",
       signal: AbortSignal.timeout(10_000),
     });

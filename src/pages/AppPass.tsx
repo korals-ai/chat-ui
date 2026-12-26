@@ -5,13 +5,14 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useLocation, useSearchParams } from "react-router-dom";
 import { useAuth } from "react-oidc-context";
 
 import { rememberPostLoginRedirect } from "@/auth/postLoginRedirect";
 import { Button } from "@/components/ui/Button";
 import { t } from "@/i18n";
 import { callbackFitsHost, passCallbackHref, usePassTicket } from "@/lib/apps";
+import { withBase } from "@/lib/basePath";
 
 const SIGN_IN_MARK_KEY = "appPassSignIn";
 const SIGN_IN_MARK_TTL_MS = 60_000;
@@ -25,6 +26,7 @@ function signedInMoments(): boolean {
 // one-time ticket for the app's host, and hand it to the app's callback.
 export default function AppPass() {
   const [params] = useSearchParams();
+  const { pathname, search } = useLocation();
   const host = params.get("host");
   const ret = params.get("return");
   const auth = useAuth();
@@ -39,7 +41,7 @@ export default function AppPass() {
       return;
     }
     sessionStorage.setItem(SIGN_IN_MARK_KEY, String(Date.now()));
-    rememberPostLoginRedirect(window.location.href);
+    rememberPostLoginRedirect(`${pathname}${search}`);
     void auth.signinRedirect();
   };
   const requestTicket = (appHost: string) =>
@@ -127,7 +129,7 @@ function Notice({
         )}
         {home && (
           <a
-            href="/"
+            href={withBase("/")}
             className="mt-2 inline-flex min-h-9 items-center text-[13px] text-[var(--color-accent)] hover:underline pointer-coarse:min-h-[44px]"
           >
             {t("appsPassHome")}

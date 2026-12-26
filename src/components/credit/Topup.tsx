@@ -1,6 +1,7 @@
 import { publicConfig } from "@/auth/config";
 import { Button } from "@/components/ui/Button";
 import { t } from "@/i18n";
+import { appUrl } from "@/lib/basePath";
 import { product } from "@/lib/runtimeConfig";
 
 import { providerTopupUrl } from "./topupInput";
@@ -23,13 +24,7 @@ export function Topup({
   return (
     <div className="flex flex-col gap-3" data-testid="topup-provider-page">
       <Button asChild>
-        <a
-          href={providerTopupUrl(
-            topupUrl,
-            tenantId,
-            `${window.location.origin}/billing`,
-          )}
-        >
+        <a href={providerTopupUrl(topupUrl, tenantId, appUrl("/billing"))}>
           {t("settingsTopupButton")}
         </a>
       </Button>

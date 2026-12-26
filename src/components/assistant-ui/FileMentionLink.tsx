@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { basenameOf, dirnameOf } from "@/lib/chatInsert";
 import { useFileMentionIndex } from "@/lib/fileMentionContext";
 import { linkedWorkspaceFile } from "@/lib/fileMentions";
-import { isCrossOriginHref } from "@/lib/isCrossOriginHref";
+import { leavesApp } from "@/lib/isCrossOriginHref";
 import { cn } from "@/lib/utils";
 import { workspaceLinkTarget } from "@/lib/workspaceLink";
 import { openFileInViewer } from "@/lib/openFileBus";
@@ -78,7 +78,7 @@ export function WorkspaceFileAnchor({
     <a
       href={href}
       dir="auto"
-      {...(isCrossOriginHref(href) ? NEW_TAB_PROPS : {})}
+      {...(leavesApp(href) ? NEW_TAB_PROPS : {})}
       className={linkClass}
       {...props}
     >

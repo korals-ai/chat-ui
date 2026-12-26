@@ -34,6 +34,9 @@ spec:
           {{- if hasKey $parsed . }}{{ fail (printf "configJson must not set %s: the web app calls its own origin and takes the provider from it (the image refuses it too)" .) }}{{ end }}
           {{- end }}
           value: {{ $config | quote }}
+        # The app's own route serves it at the root of every address.
+        - name: BASE_PATH
+          value: "/"
         # One line per address: its host, then the origins that may frame it.
         - name: FRAME_ANCESTORS
           {{- $frames := list }}

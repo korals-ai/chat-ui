@@ -12,6 +12,7 @@ import { AccountGate } from "@/auth/AccountGate";
 import { signOut } from "@/auth/signOut";
 import { Button } from "@/components/ui/Button";
 import { t } from "@/i18n";
+import { appUrl } from "@/lib/basePath";
 
 import { StaffConnectorsPage } from "./StaffConnectorsPage";
 import { StaffFilesPage } from "./StaffFilesPage";
@@ -151,7 +152,7 @@ function StaffShell({ me, children }: { me: StaffMe; children: ReactNode }) {
               type="button"
               variant="outline"
               size="sm"
-              onClick={() => void signOut(auth, `${window.location.origin}/`)}
+              onClick={() => void signOut(auth, appUrl("/"))}
             >
               {t("staffSignOut")}
             </Button>
@@ -185,7 +186,7 @@ function StaffMessage({
           variant="outline"
           size="sm"
           className="mt-4"
-          onClick={() => void signOut(auth, `${window.location.origin}/`)}
+          onClick={() => void signOut(auth, appUrl("/"))}
         >
           {t("staffSignOut")}
         </Button>

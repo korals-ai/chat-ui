@@ -109,6 +109,7 @@ if grep -qE '^ *(compression|compressor|mergeType):' <<<"$btp"; then
 fi
 grep -q 'name: CONFIG_JSON' <<<"$out" || fail "CONFIG_JSON env did not render"
 grep -qF 'value: "{\"maxUploadSizeMb\":200}"' <<<"$out" || fail "CONFIG_JSON does not carry configJson verbatim"
+grep -A1 'name: BASE_PATH' <<<"$out" | grep -qF 'value: "/"' || fail "BASE_PATH must render /: the route serves the app at the root of every address"
 grep -A2 'name: FRAME_ANCESTORS' <<<"$out" | grep -qF 'value: ""' || fail "FRAME_ANCESTORS must render, empty, when no site may frame the app"
 FRAMES=(--set-json 'frameAncestors={"chat.acme.example":["https://acme.example","https://www.acme.example"],"b.acme.example":["https://b.example"]}')
 frames="$(helm template chat "$CHART" "${STUB[@]}" "${FRAMES[@]}")" || fail "helm template (frameAncestors)"

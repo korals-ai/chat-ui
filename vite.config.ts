@@ -25,6 +25,14 @@ export default defineConfig({
     }),
     appShell(path.resolve(__dirname, "dist")),
   ],
+  // The app may be served under a path the container learns only at start
+  // (docker-entrypoint.d/42-base-path.sh), and the hashed assets are never
+  // rewritten: a script or style names another file relative to itself. The
+  // pages name files from the root, which that script prefixes.
+  experimental: {
+    renderBuiltUrl: (filename, { hostType }) =>
+      hostType === "html" ? `/${filename}` : { relative: true },
+  },
   build: {
     target: ["chrome89", "edge89", "firefox89", "safari15"],
     rollupOptions: {

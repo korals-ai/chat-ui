@@ -10,6 +10,7 @@ import { signOut } from "@/auth/signOut";
 import { BASE_SCOPE } from "@/auth/oidcScope";
 import { signupRedirect } from "@/auth/signupRedirect";
 import { rememberPostLoginRedirect } from "@/auth/postLoginRedirect";
+import { appUrl, withBase } from "@/lib/basePath";
 import { product } from "@/lib/runtimeConfig";
 import { t, withNodes } from "@/i18n";
 
@@ -51,7 +52,7 @@ export default function AcceptInvite() {
     },
     onSuccess: async () => {
       await qc.invalidateQueries({ queryKey: ["me"] });
-      window.location.replace("/");
+      window.location.replace(withBase("/"));
     },
     onError: (e) => {
       if (e.status === 403 && /different email/i.test(e.detail ?? "")) {
@@ -102,7 +103,7 @@ export default function AcceptInvite() {
   };
 
   const handleSignOutAndRetry = async () => {
-    await signOut(auth, `${window.location.origin}/invite/${token}`);
+    await signOut(auth, appUrl(`/invite/${token}`));
   };
 
   const brand = product().name;

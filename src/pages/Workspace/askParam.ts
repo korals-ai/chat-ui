@@ -1,3 +1,4 @@
+import { routePath } from "@/lib/basePath";
 import { readLandingDraft, saveLandingDraft } from "@/lib/composerDrafts";
 
 import { writeNav } from "./navParams";
@@ -23,7 +24,7 @@ export function startingText(raw: string): string {
 export function takeAskParam(win: Window = window): void {
   const url = new URL(win.location.href);
   const raw = url.searchParams.get(ASK_PARAM);
-  if (url.pathname !== "/" || raw === null) return;
+  if (routePath(url.pathname) !== "/" || raw === null) return;
   url.searchParams.delete(ASK_PARAM);
   const text = startingText(raw);
   if (text) {
@@ -41,7 +42,7 @@ export function takeAskParam(win: Window = window): void {
 
 // The new chat's address carrying the landing's unsent text. A text over
 // the limit stays behind whole rather than arrive cut without a word.
-export function newChatHref(): string {
+export function newChatRoute(): string {
   const text = readLandingDraft()?.text.trim() ?? "";
   if (!text || text.length > ASK_MAX_CHARS) return "/";
   return `/?${new URLSearchParams({ [ASK_PARAM]: text }).toString()}`;

@@ -3,6 +3,7 @@ import { Moon, Sun } from "lucide-react";
 
 import { BrandMark } from "@/components/BrandMark";
 import { t, uiDir } from "@/i18n";
+import { withBase } from "@/lib/basePath";
 import type { BannerLink } from "@/lib/brandTheme";
 import { product } from "@/lib/runtimeConfig";
 import { useTheme } from "@/lib/theme";
@@ -97,7 +98,7 @@ export function AppBanner({
       >
         {!rtl && account}
         <a
-          href="/"
+          href={withBase("/")}
           data-testid="app-banner-mark"
           className="flex shrink-0 items-center gap-2"
         >

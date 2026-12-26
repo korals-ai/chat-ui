@@ -29,6 +29,7 @@ import {
   isServicePaused,
   useCredit,
 } from "@/components/credit/useCredit";
+import { appUrl } from "@/lib/basePath";
 import { formatMoney } from "@/lib/formatMoney";
 import { useNotificationPrefs } from "@/lib/notificationPrefs";
 import { useTheme } from "@/lib/theme";
@@ -427,7 +428,7 @@ export default function UserMenu({ onSignInClick, onSignUpClick }: Props = {}) {
                 "flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-xs",
                 "outline-none focus:bg-[var(--color-surface-2)]",
               )}
-              onSelect={() => void signOut(auth, `${window.location.origin}/`)}
+              onSelect={() => void signOut(auth, appUrl("/"))}
             >
               <LogOut className="h-3.5 w-3.5" />
               {t("accountSignOut")}

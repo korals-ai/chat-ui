@@ -15,6 +15,7 @@ import { useApiClient, type ApiError } from "@/auth/apiClient";
 import { publicConfig } from "@/auth/config";
 import { signOut } from "@/auth/signOut";
 import { t, withNodes } from "@/i18n";
+import { appUrl, withBase } from "@/lib/basePath";
 
 const TERMS_URL = "/terms";
 const PRIVACY_URL = "/privacy";
@@ -39,7 +40,7 @@ export default function CompanyDetailsDialog({ open, onOpenChange }: Props) {
 
   const canSave = termsAccepted && userName.trim().length > 0 && !saving;
 
-  const handleSignOut = () => signOut(auth, `${window.location.origin}/`);
+  const handleSignOut = () => signOut(auth, appUrl("/"));
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -114,7 +115,7 @@ export default function CompanyDetailsDialog({ open, onOpenChange }: Props) {
               {withNodes(t("accountCompanyAgreeTerms"), {
                 terms: (
                   <a
-                    href={TERMS_URL}
+                    href={withBase(TERMS_URL)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="underline hover:no-underline"
@@ -124,7 +125,7 @@ export default function CompanyDetailsDialog({ open, onOpenChange }: Props) {
                 ),
                 privacy: (
                   <a
-                    href={PRIVACY_URL}
+                    href={withBase(PRIVACY_URL)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="underline hover:no-underline"

@@ -15,6 +15,7 @@ import { useApiClient, type ApiError } from "@/auth/apiClient";
 import type { AwaitingInvite } from "@/auth/authActions";
 import { signOut } from "@/auth/signOut";
 import { t, withNodes } from "@/i18n";
+import { appUrl } from "@/lib/basePath";
 
 interface Props {
   /** The invites a pending_invites refusal listed; null keeps it shut. */
@@ -83,7 +84,7 @@ export default function PendingInviteDialog({
     setBusyId(null);
   };
 
-  const handleSignOut = () => signOut(auth, `${window.location.origin}/`);
+  const handleSignOut = () => signOut(auth, appUrl("/"));
 
   return (
     <Dialog open={invites != null} onOpenChange={() => {}}>

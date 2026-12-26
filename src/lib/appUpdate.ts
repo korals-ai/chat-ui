@@ -1,3 +1,5 @@
+import { withBase } from "@/lib/basePath";
+
 // A release replaces the build a tab runs. The tab learns of it from the
 // served /version and offers a reload; it reloads by itself only when
 // nobody would lose anything.
@@ -17,7 +19,9 @@ export async function servedBuildVersion(
   fetchImpl: typeof fetch,
 ): Promise<string | null> {
   try {
-    const res = await fetchImpl(BUILD_VERSION_URL, { cache: "no-store" });
+    const res = await fetchImpl(withBase(BUILD_VERSION_URL), {
+      cache: "no-store",
+    });
     if (!res.ok) return null;
     const body = (await res.json()) as { version?: unknown };
     return typeof body.version === "string" && body.version

@@ -3,11 +3,13 @@
 // learns of a release from /version (appUpdate.ts) and the worker only
 // fetches the new shell ahead of the reload.
 
+import { appUrl, withBase } from "@/lib/basePath";
 import { logger } from "@/lib/log";
 
 const log = logger("app-shell");
 const SW_URL = "/sw.js";
-const SCOPE = "/";
+// vite-plugins/app-shell.ts names it.
+const ASSET_CACHE = "assets";
 
 type Workers = Pick<ServiceWorkerContainer, "register" | "getRegistration">;
 
@@ -19,9 +21,11 @@ function workers(): Workers | null {
 
 export function registerAppShell(container: Workers | null = workers()): void {
   if (!container) return;
-  container.register(SW_URL, { scope: SCOPE }).catch((err: unknown) => {
-    log.warn("service worker not registered", err);
-  });
+  container
+    .register(withBase(SW_URL), { scope: withBase("/") })
+    .catch((err: unknown) => {
+      log.warn("service worker not registered", err);
+    });
 }
 
 // A new /version means a new sw.js: installing it now downloads the new
@@ -29,7 +33,7 @@ export function registerAppShell(container: Workers | null = workers()): void {
 export async function fetchServedShell(
   container: Workers | null = workers(),
 ): Promise<void> {
-  const registration = await container?.getRegistration(SCOPE);
+  const registration = await container?.getRegistration(withBase("/"));
   await registration?.update().catch((err: unknown) => {
     log.warn("service worker update failed", err);
   });
@@ -39,6 +43,11 @@ export async function clearCachedAssets(
   cacheStorage: CacheStorage | undefined = globalThis.caches,
 ): Promise<void> {
   if (!cacheStorage) return;
-  const names = await cacheStorage.keys();
+  // The app may share its origin with another site, whose caches stay.
+  // Workbox ends its own caches' names with the worker's scope.
+  const scope = appUrl("/");
+  const names = (await cacheStorage.keys()).filter(
+    (name) => name === ASSET_CACHE || name.endsWith(scope),
+  );
   await Promise.all(names.map((name) => cacheStorage.delete(name)));
 }

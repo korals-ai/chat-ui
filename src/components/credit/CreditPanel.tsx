@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 
 import { t } from "@/i18n";
+import { withBase } from "@/lib/basePath";
 
 import { CreditSummary } from "./CreditSummary";
 import { Topup } from "./Topup";
@@ -43,7 +44,7 @@ export function CreditPanel({
     <div className="mx-auto flex max-w-md flex-col gap-6 p-6">
       <div className="flex items-baseline justify-between">
         <h1 className="text-lg font-medium">{t("settingsCreditTitle")}</h1>
-        <a href="/" className="text-sm text-blue-600 underline">
+        <a href={withBase("/")} className="text-sm text-blue-600 underline">
           {t("settingsBackToWorkspace")}
         </a>
       </div>

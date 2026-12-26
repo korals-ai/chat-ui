@@ -33,6 +33,7 @@ import {
   verifyPhoneNumber,
 } from "@/auth/smsVerification";
 import { intlLocale, t, withNodes, type MessageKey } from "@/i18n";
+import { appUrl } from "@/lib/basePath";
 
 // One full sign-in per tab when a renewed token still carries no number (a
 // session begun before the phone scope was asked for cannot gain it by a
@@ -197,7 +198,7 @@ export default function PhoneStepDialog({
     setErr(null);
   };
 
-  const handleSignOut = () => signOut(auth, `${window.location.origin}/`);
+  const handleSignOut = () => signOut(auth, appUrl("/"));
   const seconds = new Intl.NumberFormat(intlLocale()).format(wait);
 
   return (

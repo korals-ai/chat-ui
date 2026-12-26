@@ -1,6 +1,8 @@
 import "swagger-ui-dist/swagger-ui.css";
 import SwaggerUIBundle from "swagger-ui-dist/swagger-ui-bundle.js";
 
+import { withBase } from "@/lib/basePath";
+
 const select = document.getElementById("service") as HTMLSelectElement;
 const fallback = document.getElementById("fallback") as HTMLElement;
 
@@ -14,7 +16,7 @@ function render(apiBase: string, service: string): void {
   });
 }
 
-fetch("/config.json")
+fetch(withBase("/config.json"))
   .then((r) => r.json() as Promise<{ apiBaseUrl?: string }>)
   .then((cfg) => {
     const apiBase = cfg.apiBaseUrl ?? "";

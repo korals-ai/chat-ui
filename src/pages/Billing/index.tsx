@@ -21,6 +21,7 @@ import {
 } from "@/components/credit/topupInput";
 import { isServicePaused, useCredit } from "@/components/credit/useCredit";
 import { t, uiDir } from "@/i18n";
+import { appUrl, withBase } from "@/lib/basePath";
 import { leaveApp } from "@/lib/leaveApp";
 import { cardAddComplete } from "./cardAddComplete";
 
@@ -226,7 +227,7 @@ function CardForm() {
       const { error: stripeErr } = await stripe.confirmSetup({
         elements,
         confirmParams: {
-          return_url: `${window.location.origin}/billing`,
+          return_url: appUrl("/billing"),
         },
         redirect: "if_required",
       });
@@ -374,7 +375,7 @@ function ServicePaused({ providerAdmin }: { providerAdmin: boolean }) {
         {providerAdmin && (
           <div>
             <a
-              href="/settings?section=provider"
+              href={withBase("/settings?section=provider")}
               className="text-blue-600 underline"
               data-testid="provider-balance-link"
             >
