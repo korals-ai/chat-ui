@@ -10,7 +10,19 @@ This repository is a copy published from the Korals platform's source with
 each release of the web app. Issues are welcome; pull requests are not
 merged here, since the next release replaces the tree.
 
-## Run your own version
+## Three ways to offer it
+
+| | Who runs it | You can change | Updates |
+| --- | --- | --- | --- |
+| **The platform's copy** | Korals, on your Korals address or your own domain | Name, logo, colours, font, texts, header links | Korals ships them |
+| **The image**, unchanged | You | The same, and where it is served: your own address, or a path of your site | You pull a newer tag |
+| **The source** | You | Anything | You merge a newer tag, build and deploy |
+
+All three use the same koral: the same people, chats, files, credit and
+permissions. You can move between them, or run your own copy while the
+platform's stays up.
+
+## Run your own copy
 
 Your copy of the app runs on your own address and talks to your koral's
 Korals address (`https://<name>.<platform domain>`, or your own domain on
@@ -34,21 +46,57 @@ Korals) for everything else: sign-in, the API, chats and files.
    settings, brand and theme from there (`/api/public-config`). Without it,
    the app calls the origin it is served from, as the platform's own copy
    does.
-3. **Build and serve it.** `npm ci && npm run build` writes `dist/`; serve
-   it as static files with every unknown path falling back to `index.html`
-   (see `nginx.conf`, or build the `Dockerfile`). The built image takes
-   `/config.json` whole in `CONFIG_JSON` and, in `FRAME_ANCESTORS`, the sites
-   that may show your copy in a frame (`app.example.com https://example.com`,
-   one line per address; empty for none), and in `BASE_PATH` the path the app
-   is served under (`/` at the root of its address). All three must be set.
+3. **Run it**, from the image or from the source, below.
+
+### From the image
+
+Each release is a public image (linux/amd64) with the version of its tag here:
+
+```bash
+docker run -p 8080:80 \
+  -e BASE_PATH=/ \
+  -e FRAME_ANCESTORS= \
+  -e CONFIG_JSON='{"maxUploadSizeMb":200,"apiBaseUrl":"https://acme.example.com"}' \
+  ghcr.io/korals-ai/chat-ui:<version>
+```
+
+All three must be set. `CONFIG_JSON` is `/config.json` whole;
+`FRAME_ANCESTORS` the sites that may show your copy in a frame
+(`app.example.com https://example.com`, one line per address; empty for none);
+`BASE_PATH` the path the app is served under (`/` at the root of its address).
+
+### From the source
+
+Start from a release tag (`v<version>`) and build the same image from your
+tree. It takes the same three settings:
+
+```bash
+docker build --build-arg VERSION=<version>-acme.1 \
+  --build-arg PREVIOUS_IMAGE=no-previous -t acme/chat-ui .
+```
+
+`VERSION` starts with the release you began from: the platform reads it to
+know which release your copy speaks (next section). From your second build on,
+give your last image as `PREVIOUS_IMAGE`, so a page left open keeps finding its
+files.
+
+Without Docker, `npm ci && npm run build` writes `dist/`; serve it as static
+files with every unknown path falling back to `index.html` (see `nginx.conf`).
+
+### Keep your copy up to date
+
+The platform updates on its own schedule, and your copy does not follow. When
+a change needs a newer web app, the platform raises the oldest version it
+serves; an older copy then shows "Update required" in its chats until you
+deploy a newer one. Pin a version, and move to new releases regularly.
 
 ### Do you need to change the code?
 
 | You want | Use |
 | --- | --- |
 | Your name, logo, colours, font, and a header with links to your other pages | Your koral's brand and theme, set as data: no copy to run |
-| The chat under a path of your own site | This app unchanged, with `BASE_PATH` |
-| Other screens or behaviour | Your own version of the code |
+| The chat under a path of your own site | The image, with `BASE_PATH` |
+| Other screens or behaviour | The source |
 
 ### Under a path of your site
 
