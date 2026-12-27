@@ -7,6 +7,7 @@ import {
 import { useAuth } from "react-oidc-context";
 
 import { useApiClient, type ApiError } from "@/auth/apiClient";
+import { webAddress } from "@/lib/basePath";
 
 export type AppAccess = "private" | "public";
 type AppDesiredState = "running" | "stopped" | "deleted";
@@ -179,14 +180,14 @@ export function safeReturnPath(raw: string | null): string {
   return raw;
 }
 
-// The ticket's callback with web=<this page's origin> before return: the
+// The ticket's callback with web=<this web app's address> before return: the
 // callback goes on through the host's start with it, so a browser that
 // dropped the pass (a frame in Safari before 26.2) is sent back to this
 // address's /app-pass, not the provider's main address.
 export function passCallbackHref(
   callbackUrl: string,
   ret: string,
-  web: string = window.location.origin,
+  web: string = webAddress(),
 ): string {
   return `${callbackUrl}&web=${encodeURIComponent(web)}&return=${encodeURIComponent(safeReturnPath(ret))}`;
 }

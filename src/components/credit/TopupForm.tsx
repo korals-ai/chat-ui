@@ -5,6 +5,7 @@ import { framedByAnotherSite } from "@/auth/signInTab";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { t } from "@/i18n";
+import { webAddress } from "@/lib/basePath";
 import { formatMoney } from "@/lib/formatMoney";
 import { leaveApp } from "@/lib/leaveApp";
 
@@ -40,6 +41,7 @@ export function TopupForm({ credit }: { credit: Credit }) {
     try {
       const r = await api.post<TopupResponse>("/api/tenants/me/credit/topups", {
         amount_cents: amount,
+        web_address: webAddress(),
       });
       if (!r?.checkout_url) throw new Error(t("settingsTopupNoPaymentPage"));
       leaveApp(r.checkout_url);

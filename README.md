@@ -54,8 +54,9 @@ Korals) for everything else: sign-in, the API, chats and files.
 
 To serve the app at `https://example.com/assistant`:
 
-1. Have the platform list `https://example.com/assistant` (step 1). One
-   origin has one app.
+1. Have the platform list `https://example.com/assistant` (step 1). It
+   may stand beside `https://example.com` itself, when another page of your
+   site signs in there.
 2. Run the image with `BASE_PATH=/assistant`: letters, digits, `-` and `_`
    between slashes, no slash at the end.
 3. Have your site's proxy send `/assistant/` to it **without the prefix**, and

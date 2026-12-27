@@ -4883,6 +4883,8 @@ export interface components {
         TopupIn: {
             /** Amount Cents */
             amount_cents: number;
+            /** Web Address */
+            web_address?: string | null;
         };
         /** TopupOut */
         TopupOut: {

@@ -1,5 +1,5 @@
 import type { AppAccess } from "@/lib/apps";
-import { routePath } from "@/lib/basePath";
+import { routePath, webAddress } from "@/lib/basePath";
 
 // A tenant app shown inside the chat:
 // an iframe on the app's own host. A private app's frame gets its pass from
@@ -17,7 +17,7 @@ export interface ViewedApp {
 
 // The address a frame (or a new tab) opens. A public app: its own host at
 // the path (its host routes nothing to identity). A private app: the pass
-// start on its host, with web=<this page's origin> and return=<the path>; a
+// start on its host, with web=<this web app's address> and return=<the path>; a
 // browser holding the host's pass goes straight on to the path, and one with
 // no pass signs in on this page's address (identity keeps web only when it is
 // one of the provider's addresses), not on the provider's main address, which
@@ -25,7 +25,7 @@ export interface ViewedApp {
 // may not show. web comes first: return takes the rest of the query.
 export function appHref(
   app: Pick<ViewedApp, "host" | "path" | "access">,
-  web: string = window.location.origin,
+  web: string = webAddress(),
 ): string {
   if (app.access === "public") return `https://${app.host}${app.path}`;
   return `https://${app.host}/.well-known/app-pass/start?web=${encodeURIComponent(web)}&return=${encodeURIComponent(app.path)}`;
@@ -34,7 +34,7 @@ export function appHref(
 // appHref for an app's address as the API gives it (https://<host>/).
 export function appUrlHref(
   app: { url: string; access: AppAccess },
-  web: string = window.location.origin,
+  web: string = webAddress(),
 ): string {
   const u = new URL(app.url);
   return appHref(

@@ -22,9 +22,14 @@ export function withBase(route: string): string {
   return `${basePath()}${route}`;
 }
 
+/** Where the app is served, as the koral lists it: its origin and the path. */
+export function webAddress(): string {
+  return `${window.location.origin}${basePath()}`;
+}
+
 /** A page of the app, as a whole address another site can send back to. */
 export function appUrl(route: string): string {
-  return `${window.location.origin}${withBase(route)}`;
+  return `${webAddress()}${route}`;
 }
 
 /** The route path of a browser path, or null for a page outside the app. */
