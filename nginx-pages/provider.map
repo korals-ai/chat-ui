@@ -1,7 +1,7 @@
 # The pages a provider site's app routes (src/App.tsx). A path listed here is
 # answered with the app and a 200; any other path with the app and a 404, so
-# a person still sees the page and a crawler sees that it does not exist
-# (nginx.conf, @app_page). Case-insensitive with an optional trailing slash,
+# a person sees the app's not-found page and a crawler sees that the page does
+# not exist (nginx.conf, @app_page). Case-insensitive with an optional trailing slash,
 # as react-router matches. tests/appPages.test.ts fails when this list and
 # the routes disagree.
 ~*^/$                   1;

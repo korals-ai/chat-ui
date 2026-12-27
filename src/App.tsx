@@ -4,6 +4,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import Workspace from "@/pages/Workspace";
 import AcceptInvite from "@/pages/AcceptInvite";
 import AppPass from "@/pages/AppPass";
+import NotFound from "@/pages/NotFound";
 import AuthCallback from "@/auth/AuthCallback";
 import { FramedSession } from "@/auth/FramedSession";
 import BillingGuard from "@/auth/BillingGuard";
@@ -68,6 +69,7 @@ export default function App() {
             <Route path="/privacy" element={<PrivacyPage />} />
             {}
             <Route path="/workspace/*" element={<Navigate to="/" replace />} />
+            <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>
       </ErrorBoundary>

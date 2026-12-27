@@ -21,6 +21,8 @@ export const en = {
   accountSignInFailed: "Sign-in failed",
   accountRegistrationFailed: "Could not finish registration",
   accountBackToStart: "Back to start",
+  accountPageNotFoundTitle: "Page not found",
+  accountPageNotFoundBody: "Check the address, or go back to the start.",
   accountCompletingSignIn: "Completing sign-in…",
   accountSessionExpired: "Your session expired. Sign in again to keep working.",
   accountAvatarTitle: "Choose your avatar",

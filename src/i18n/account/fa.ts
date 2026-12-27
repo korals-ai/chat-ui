@@ -22,6 +22,8 @@ export const fa: Record<AccountKey, string> = {
   accountSignInFailed: "ورود ناموفق بود",
   accountRegistrationFailed: "ثبت‌نام کامل نشد",
   accountBackToStart: "بازگشت به صفحهٔ اول",
+  accountPageNotFoundTitle: "صفحه پیدا نشد",
+  accountPageNotFoundBody: "نشانی را بررسی کنید یا به صفحهٔ اول برگردید.",
   accountCompletingSignIn: "در حال تکمیل ورود…",
   accountSessionExpired:
     "نشست شما منقضی شده است. برای ادامهٔ کار دوباره وارد شوید.",
