@@ -105,7 +105,7 @@ export function AppBanner({
           <BrandMark size={22} onDark />
           <span
             dir="auto"
-            className="text-[13px] font-semibold text-[var(--color-banner-ink)] max-sm:sr-only"
+            className="text-[13px] font-medium text-[var(--color-banner-ink)] max-sm:sr-only"
           >
             {product().name}
           </span>
