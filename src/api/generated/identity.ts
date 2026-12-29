@@ -5012,6 +5012,8 @@ export interface components {
             prompt_cache_ttl: string | null;
             /** Provider Builder */
             provider_builder: boolean | null;
+            /** Tool Search */
+            tool_search: boolean | null;
         };
         /**
          * WorkspaceSettingsIn
@@ -5020,6 +5022,7 @@ export interface components {
          *     presence_idle_bound_s and presence_still_watching_s 10-86400 (still
          *     watching above idle bound once resolved), max_upload_mb 1-10240,
          *     prompt_cache_ttl 5m or 1h.
+         *     tool_search true loads the agent's MCP tool schemas on demand.
          */
         WorkspaceSettingsIn: {
             /** Idle Grace S */
@@ -5034,6 +5037,8 @@ export interface components {
             prompt_cache_ttl?: string | null;
             /** Provider Builder */
             provider_builder?: boolean | null;
+            /** Tool Search */
+            tool_search?: boolean | null;
         };
         /** WorkspaceSettingsOut */
         WorkspaceSettingsOut: {
@@ -5049,6 +5054,8 @@ export interface components {
             prompt_cache_ttl: string;
             /** Provider Builder */
             provider_builder: boolean;
+            /** Tool Search */
+            tool_search: boolean;
         };
         /**
          * ConnectorStateOut
