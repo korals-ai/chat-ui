@@ -1,32 +1,45 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useAuth } from "react-oidc-context";
 
 import { framedByAnotherSite } from "@/auth/signInTab";
+import { silentSession } from "@/auth/silentSession";
 import { reloadPage } from "@/lib/appUpdate";
 import { keepLandingDraft } from "@/lib/keptLandingDraft";
 
 import { isRenewError } from "./renewError";
 
-// Inside another site's frame the person signs in in a tab (signInTab.ts).
-// That tab stores the session in this origin's localStorage, which fires a
-// storage event here: a signed-out page reloads into it with its unsent text,
-// a page whose session ran out renews from it in place. A signed-in page
-// listens to nothing.
+// Inside another site's frame the session comes from outside the page, in one
+// of two ways. The person may be signed in at the sign-in host already, from
+// that site: the page asks once, unseen (silentSession.ts). Or they sign in in
+// a tab (signInTab.ts), which stores the session in this origin's localStorage
+// and so fires a storage event here. Either way a signed-out page reloads into
+// it with its unsent text, and a page whose session ran out renews from it in
+// place. A signed-in page asks and listens for nothing.
 export function FramedSession() {
   const { isLoading, isAuthenticated, user, error, settings, signinSilent } =
     useAuth();
   const signedOut = !user;
+  const signedIn = !isLoading && isAuthenticated && !error;
   const waiting =
     framedByAnotherSite() &&
     !isLoading &&
     (!isAuthenticated || isRenewError(error));
 
+  // One question for each time the page is without a session, so an answer the
+  // page cannot use is not asked for again and again. A page that had a user
+  // and now has none was signed out by the person: it asks nothing, or it
+  // could sign them in again before the sign-in host has ended the session.
+  const asked = useRef(false);
+  const hadUser = useRef(false);
+  useEffect(() => {
+    if (user) hadUser.current = true;
+    if (signedIn) asked.current = false;
+  }, [user, signedIn]);
+
   useEffect(() => {
     if (!waiting) return;
-    // WebStorageStateStore's prefix and UserManager's key.
-    const key = `oidc.user:${settings.authority}:${settings.client_id}`;
-    const onStorage = (e: StorageEvent) => {
-      if (e.key !== key || !e.newValue) return;
+    let left = false;
+    const takeSession = () => {
       if (signedOut) {
         keepLandingDraft();
         reloadPage();
@@ -34,8 +47,22 @@ export function FramedSession() {
         void signinSilent();
       }
     };
+    // WebStorageStateStore's prefix and UserManager's key.
+    const key = `oidc.user:${settings.authority}:${settings.client_id}`;
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === key && e.newValue) takeSession();
+    };
     window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
+    if (!asked.current && !(signedOut && hadUser.current)) {
+      asked.current = true;
+      void silentSession(settings).then((found) => {
+        if (found && !left) takeSession();
+      });
+    }
+    return () => {
+      left = true;
+      window.removeEventListener("storage", onStorage);
+    };
   }, [waiting, signedOut, settings, signinSilent]);
 
   return null;
