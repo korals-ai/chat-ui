@@ -1,3 +1,4 @@
+import { pageAccount } from "@/auth/accountScope";
 import {
   readLandingDraft,
   saveLandingDraft,
@@ -10,9 +11,9 @@ import { stash, takeStashed } from "@/lib/signInStash";
 
 const NAME = "landingDraft";
 
-export function keepLandingDraft(): void {
+export function keepLandingDraft(account = pageAccount()): void {
   const draft = readLandingDraft();
-  if (draft) stash(NAME, draft);
+  if (draft) stash(NAME, draft, account);
 }
 
 export function restoreLandingDraft(): void {

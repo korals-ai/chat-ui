@@ -1,4 +1,4 @@
-import { withBase } from "@/lib/basePath";
+import { routePath, withBase } from "@/lib/basePath";
 import { newChatRoute } from "@/pages/Workspace/askParam";
 
 // The sign-in page refuses to be framed. When another site shows this app in
@@ -14,6 +14,16 @@ export function framedByAnotherSite(win: Window = window): boolean {
   } catch {
     return true;
   }
+}
+
+// The hidden frame of a silent sign-in runs this whole app, in the same tab
+// storage as the page that waits for its answer.
+export function silentAnswerFrame(win: Window = window): boolean {
+  return (
+    win.parent !== win &&
+    !framedByAnotherSite(win) &&
+    routePath(win.location.pathname) === "/auth/callback"
+  );
 }
 
 // The tab opens with the text typed so far; the person signs in and sends

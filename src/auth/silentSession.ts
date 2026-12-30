@@ -1,4 +1,8 @@
-import { UserManager, type UserManagerSettings } from "oidc-client-ts";
+import {
+  ErrorResponse,
+  UserManager,
+  type UserManagerSettings,
+} from "oidc-client-ts";
 
 import { logger } from "@/lib/log";
 
@@ -31,5 +35,24 @@ export async function silentSession(
   } catch (e) {
     log.info("no session to pick up in this frame:", e);
     return false;
+  }
+}
+
+const ENDED = new Set<string | null>(["invalid_grant", "login_required"]);
+
+/**
+ * Whether the sign-in host has ended the stored session. True only when the
+ * host says so: a host that cannot be reached says nothing about the session.
+ */
+export async function storedSessionEnded(
+  settings: UserManagerSettings,
+): Promise<boolean> {
+  const manager = new UserManager({ ...settings, automaticSilentRenew: false });
+  try {
+    await manager.signinSilent();
+    return false;
+  } catch (e) {
+    log.info("the stored session was not renewed:", e);
+    return e instanceof ErrorResponse && ENDED.has(e.error);
   }
 }

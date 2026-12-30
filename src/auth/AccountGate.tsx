@@ -7,6 +7,7 @@ import {
   onSelectionChangedInAnotherTab,
   reloadIfSelectionMoved,
 } from "@/auth/activeTenant";
+import { silentAnswerFrame } from "@/auth/signInTab";
 import { routePath } from "@/lib/basePath";
 import { restoreLandingDraft } from "@/lib/keptLandingDraft";
 
@@ -21,7 +22,8 @@ export function AccountGate({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (entered || auth.isLoading) return;
     enterAccount(user);
-    restoreLandingDraft();
+    // The kept text is for the page, which may not have loaded again yet.
+    if (!silentAnswerFrame()) restoreLandingDraft();
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setEntered(true);
   }, [entered, auth.isLoading, user]);

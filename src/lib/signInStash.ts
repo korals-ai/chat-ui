@@ -4,8 +4,12 @@ import { SIGNED_OUT, pageAccount, workspaceKey } from "@/auth/accountScope";
 // back only in the account it was stored under, or, stored while signed
 // out, by whoever signs in next here.
 
-export function stash(name: string, value: unknown): void {
-  const key = workspaceKey(name);
+export function stash(
+  name: string,
+  value: unknown,
+  account = pageAccount(),
+): void {
+  const key = workspaceKey(name, account);
   try {
     sessionStorage.setItem(key, JSON.stringify(value));
   } catch {
