@@ -13,6 +13,9 @@ import { loadStripe, type Stripe as StripeJs } from "@stripe/stripe-js";
 
 import { useApiClient } from "@/auth/apiClient";
 import { publicConfig } from "@/auth/config";
+import { rememberPostLoginRedirect } from "@/auth/postLoginRedirect";
+import { isRenewError, isTransientRenewError } from "@/auth/renewError";
+import { framedByAnotherSite } from "@/auth/signInTab";
 import { useMe } from "@/auth/useMe";
 import { CreditPanel } from "@/components/credit/CreditPanel";
 import {
@@ -58,7 +61,7 @@ function BillingContent() {
     return <Centered>{t("loading")}</Centered>;
   }
   if (!auth.isAuthenticated) {
-    return <Navigate to="/" replace />;
+    return <SignInFirst />;
   }
   if (me.isLoading) {
     return <Centered>{t("loading")}</Centered>;
@@ -108,6 +111,34 @@ function BillingContent() {
       publishableKey={publicConfig().stripe_publishable_key}
     />
   );
+}
+
+// The page's address is handed out by other sites and by the payment page, so
+// it opens with no session, or with one that ran out. AutoRenew renews a
+// stored session in place; without one the person signs in and comes back to
+// this same address, the payment's result included.
+function SignInFirst() {
+  const { user, error, signinRedirect } = useAuth();
+  const { pathname, search } = useLocation();
+  const renewing = !!user && (!error || isTransientRenewError(error));
+  // The sign-in page refuses a frame, and a sign-in that could not start is
+  // not asked for again: the workspace offers its own way in.
+  const home =
+    framedByAnotherSite() || (!renewing && !!error && !isRenewError(error));
+  const signIn = !renewing && !home;
+
+  const asked = useRef(false);
+  useEffect(() => {
+    if (!signIn || asked.current) return;
+    asked.current = true;
+    rememberPostLoginRedirect(`${pathname}${search}`);
+    // Replaced, so Back from the sign-in page does not land here and sign in
+    // again.
+    void signinRedirect({ redirectMethod: "replace" });
+  }, [signIn, pathname, search, signinRedirect]);
+
+  if (home) return <Navigate to="/" replace />;
+  return <Centered>{t("loading")}</Centered>;
 }
 
 function SetupIntentFlow({
